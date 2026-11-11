@@ -1,17 +1,19 @@
 import os
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
-from launch.actions import AppendEnvironmentVariable, IncludeLaunchDescription, TimerAction, DeclareLaunchArgument, OpaqueFunction
+from launch.actions import AppendEnvironmentVariable, IncludeLaunchDescription, TimerAction, DeclareLaunchArgument, OpaqueFunction, LogInfo
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import Command, PathJoinSubstitution, LaunchConfiguration
 from launch_ros.actions import Node
 from launch_ros.substitutions import FindPackageShare
-
-
+from launch.conditions import IfCondition
+from launch.substitutions import EqualsSubstitution
+from launch_ros.parameter_descriptions import ParameterValue
 
 def generate_launch_description():
     # Percorso della cartella 'share' genitore per risolvere model://g1_description
     pkg_g1_description = get_package_share_directory('g1_description')
+    xacro_file = os.path.join(pkg_g1_description, 'urdf', 'g1_control.urdf.xacro')
     resource_path = os.path.dirname(pkg_g1_description)
 
     set_ign_resource = AppendEnvironmentVariable(
@@ -30,13 +32,35 @@ def generate_launch_description():
         'g1_control.urdf.xacro'
     ])
 
+    command_interface_arg = DeclareLaunchArgument(
+        name='command_interface',
+        default_value='position',
+        description='Dice che interfaccia di comando utilizzare'
+    )
+
+    command_interface = LaunchConfiguration('command_interface')
+
+    robot_description_content = Command([
+        'xacro ', xacro_file,
+        ' command_interface:=', command_interface
+    ])
+
+
+    robot_description_content = ParameterValue(
+        Command([
+            'xacro ', xacro_file,
+            ' command_interface:=', command_interface
+        ]),
+        value_type=str
+    )
+
     node_robot_state_publisher = Node(
         package='robot_state_publisher',
         executable='robot_state_publisher',
         name='robot_state_publisher',
         output='screen',
         parameters=[{
-            'robot_description': Command(['xacro ', robot_description])
+            'robot_description': robot_description_content
         }]
     )
 
@@ -70,12 +94,28 @@ def generate_launch_description():
     )
 
 
-    # Spawner del joint trajectory controller
-    spawn_position_controller = Node(
+    spawn_position = Node(
         package='controller_manager',
         executable='spawner',
         arguments=['position_controller', '--controller-manager', '/controller_manager'],
+        condition=IfCondition(EqualsSubstitution(command_interface, 'position'))
     )
+
+    spawn_velocity = Node(
+        package='controller_manager',
+        executable='spawner',
+        arguments=['velocity_controller', '--controller-manager', '/controller_manager'],
+        condition=IfCondition(EqualsSubstitution(command_interface, 'velocity'))
+    )
+
+    spawn_effort = Node(
+        package='controller_manager',
+        executable='spawner',
+        arguments=['effort_controller', '--controller-manager', '/controller_manager'],
+        condition=IfCondition(EqualsSubstitution(command_interface, 'effort'))
+    )
+
+
 
     spawn_joint_state_broadcaster = Node(
         package='controller_manager',
@@ -95,9 +135,12 @@ def generate_launch_description():
         set_ign_resource,
         set_gz_resource,
         gz_sim,
+        command_interface_arg,
         node_robot_state_publisher,
         delayed_spawn, 
-        spawn_position_controller,
+        spawn_position,
+        spawn_velocity,
+        spawn_effort,
         spawn_joint_state_broadcaster
         
     ])
