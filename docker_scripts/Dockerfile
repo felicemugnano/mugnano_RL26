@@ -68,7 +68,8 @@ RUN apt-get install -y ros-humble-xacro \
     ros-humble-joint-state-publisher\
     ros-humble-aruco-ros\
     ros-humble-usb-cam\
-    ros-humble-cv-bridge
+    ros-humble-cv-bridge\
+    ros-humble-pinocchio
 USER user
 
 #Clean image
