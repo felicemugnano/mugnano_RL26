@@ -16,6 +16,17 @@ def generate_launch_description():
     xacro_file = os.path.join(pkg_g1_description, 'urdf', 'g1_control.urdf.xacro')
     resource_path = os.path.dirname(pkg_g1_description)
 
+    world_path = os.path.join(pkg_g1_description, 'worlds', 'g1_workbench.sdf')
+
+
+    use_sim_time_arg = DeclareLaunchArgument(
+        name='use_sim_time',
+        default_value='true',
+        description='Utilizza il tempo della simulazione'
+    )
+
+    use_sim_time = LaunchConfiguration('use_sim_time')
+
     set_ign_resource = AppendEnvironmentVariable(
         name='IGN_GAZEBO_RESOURCE_PATH',
         value=resource_path
@@ -84,7 +95,7 @@ def generate_launch_description():
                 'gz_sim.launch.py'
             ])
         ]),
-        launch_arguments=[('gz_args', [' -r -v 4 empty.sdf'])]
+        launch_arguments={'gz_args': f'-r {world_path}'}.items()
     )
 
     # Ritarda lo spawn di 4 secondi per permettere a Gazebo di caricarsi completamente
@@ -127,8 +138,26 @@ def generate_launch_description():
     bridge_node = Node(
         package='ros_gz_bridge',
         executable='parameter_bridge',
+        name='bridge_node',
         output='screen',
-        parameters=[{'use_sim_time': LaunchConfiguration('use_sim_time')}],
+
+        parameters=[
+            {'use_sim_time': use_sim_time}
+        ],
+
+        arguments=[
+            '/left_hand_ft@geometry_msgs/msg/Wrench@ignition.msgs.Wrench',
+            '/right_hand_ft@geometry_msgs/msg/Wrench@ignition.msgs.Wrench',
+            '/left_foot_ft@geometry_msgs/msg/Wrench@ignition.msgs.Wrench',
+            '/right_foot_ft@geometry_msgs/msg/Wrench@ignition.msgs.Wrench',
+        ],
+
+        remappings=[
+            ('/left_hand_ft', '/force_torque/left_hand'),
+            ('/right_hand_ft', '/force_torque/right_hand'),
+            ('/left_foot_ft', '/force_torque/left_foot'),
+            ('/right_foot_ft', '/force_torque/right_foot'),
+        ],
     )
 
     return LaunchDescription([
@@ -136,8 +165,10 @@ def generate_launch_description():
         set_gz_resource,
         gz_sim,
         command_interface_arg,
+        use_sim_time_arg,
         node_robot_state_publisher,
-        delayed_spawn, 
+        delayed_spawn,
+        bridge_node,
         spawn_position,
         spawn_velocity,
         spawn_effort,

@@ -53,6 +53,35 @@
     <xacro:g1_joint name="right_wrist_yaw_joint"/>
   </ros2_control>
 
+
+
+
+<xacro:macro name="ft_sensor" params="joint_name topic_name preserve:=false">
+  <gazebo reference="${joint_name}">
+    <xacro:if value="${preserve}">
+      <preserveFixedJoint>true</preserveFixedJoint>
+    </xacro:if>
+    <sensor name="${joint_name}_ft_sensor" type="force_torque">
+      <always_on>true</always_on>
+      <update_rate>500</update_rate>
+      <visualize>true</visualize>
+      <topic>${topic_name}</topic>
+      <force_torque>
+        <frame>child</frame>
+        <measure_direction>child_to_parent</measure_direction>
+      </force_torque>
+    </sensor>
+  </gazebo>
+</xacro:macro>
+
+<xacro:ft_sensor joint_name="left_hand_palm_joint"   topic_name="left_hand_ft"  preserve="true"/>
+<xacro:ft_sensor joint_name="right_hand_palm_joint"  topic_name="right_hand_ft" preserve="true"/>
+<xacro:ft_sensor joint_name="left_ankle_roll_joint"  topic_name="left_foot_ft"/>
+<xacro:ft_sensor joint_name="right_ankle_roll_joint" topic_name="right_foot_ft"/>
+
+
+
+
   <gazebo>
     <plugin filename="ign_ros2_control-system" name="ign_ros2_control::IgnitionROS2ControlPlugin">
       <parameters>$(find g1_description)/config/g1_controller.yaml</parameters>
