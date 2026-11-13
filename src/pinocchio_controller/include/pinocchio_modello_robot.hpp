@@ -80,6 +80,21 @@ public:
 
   // Mappe di ordinamento: tau_pin e' il vettore di nv-6 elementi (ordine Pinocchio, v[6:])
   void tauPinToControl(const Eigen::VectorXd & tau_pin, Eigen::VectorXd & tau_ctrl) const;
+  /*Eigen::VectorXd getStandingGravity(const std::vector<pinocchio::FrameIndex> & feet);
+  Eigen::VectorXd getCoriolis() const;
+  const Eigen::VectorXd & effortLimits() const { return effort_limit_; }*/
+
+
+    // Jacobiano e J_dot*v nel frame LOCAL del frame (wrench della suola nel suo frame)
+  void frameJacobianLocal(pinocchio::FrameIndex id, Matrix6x & J);
+  Eigen::Matrix<double, 6, 1> frameJdotVLocal(pinocchio::FrameIndex id);
+
+  // CoM: Jacobiano (3 x nv) e J_dot*v (3)
+  Eigen::MatrixXd comJacobian() const {return data_.Jcom;}
+  Eigen::Vector3d comJdotV() const {return data_.acom[0];}
+
+  // Mappa ros2_control -> indice in v (serve a buildSelection)
+  const std::vector<int> & ctrlToV() const {return ctrl_to_v_;}
 
   int nq() const {return model_.nq;}
   int nv() const {return model_.nv;}
@@ -87,6 +102,10 @@ public:
   const Eigen::VectorXd & q() const {return q_;}
   const Eigen::VectorXd & v() const {return v_;}
   const pinocchio::Model & model() const {return model_;}
+
+
+  Eigen::Vector3d com();
+  Eigen::VectorXd staticTorques(const std::vector<pinocchio::FrameIndex> & cf);
 
 private:
   pinocchio::Model model_;

@@ -11,6 +11,11 @@
 #include <pinocchio/algorithm/kinematics.hpp>
 #include <pinocchio/parsers/urdf.hpp>
 #include <pinocchio/spatial/explog.hpp>
+#include <pinocchio/fwd.hpp>
+#include <pinocchio/algorithm/rnea.hpp>
+#include <pinocchio/algorithm/center-of-mass.hpp>
+
+
 
 namespace pinocchio_controller
 {
@@ -97,6 +102,7 @@ bool RobotModel::load(
   return true;
 }
 
+
 void RobotModel::setState(
   const Eigen::Vector3d & base_pos, const Eigen::Quaterniond & base_quat,
   const Eigen::Vector3d & base_lin_vel_world, const Eigen::Vector3d & base_ang_vel_world,
@@ -123,6 +129,8 @@ void RobotModel::update()
   pinocchio::computeAllTerms(model_, data_, q_, v_);  // M (triangolo sup.), nle, J, CoM
   data_.M.triangularView<Eigen::StrictlyLower>() =
     data_.M.transpose().triangularView<Eigen::StrictlyLower>();
+  // NUOVO: con a = 0 imposta le accelerazioni dei link e data_.acom[0] = Jcom_dot * v
+  pinocchio::centerOfMass(model_, data_, q_, v_, a_zero_);
   pinocchio::updateFramePlacements(model_, data_);
 }
 
@@ -153,9 +161,51 @@ void RobotModel::tauPinToControl(const Eigen::VectorXd & tau_pin, Eigen::VectorX
   }
 }
 
-// ---------------------------------------------------------------------------
-//  Cinematica diretta / inversa
-// ---------------------------------------------------------------------------
+Eigen::Vector3d RobotModel::com()
+{
+    pinocchio::centerOfMass(model_, data_, q_);
+
+    return data_.com[0];
+}
+
+// Coppie di gravità dei soli 29 giunti attuati
+Eigen::VectorXd RobotModel::staticTorques(const std::vector<pinocchio::FrameIndex> & cf)
+{
+  pinocchio::computeGeneralizedGravity(model_, data_, q_);
+  const Eigen::VectorXd g = data_.g;
+
+  const int nc = static_cast<int>(cf.size());
+  Eigen::MatrixXd Jc(6 * nc, model_.nv);
+  Matrix6x J(6, model_.nv);
+  for (int k = 0; k < nc; ++k) {
+    frameJacobian(cf[k], J);            // LOCAL_WORLD_ALIGNED
+    Jc.middleRows<6>(6 * k) = J;
+  }
+
+  // forze di contatto che bilanciano la base (norma minima)
+  const Eigen::MatrixXd A = Jc.leftCols<6>().transpose();   // 6 x 6nc
+  const Eigen::VectorXd f = A.completeOrthogonalDecomposition().solve(g.head<6>());
+
+  const Eigen::VectorXd tau_full = g - Jc.transpose() * f;
+
+  Eigen::VectorXd tau(ctrl_to_v_.size());
+  for (size_t i = 0; i < ctrl_to_v_.size(); ++i) tau[i] = tau_full[ctrl_to_v_[i]];
+  return tau;
+}
+
+
+void RobotModel::frameJacobianLocal(pinocchio::FrameIndex id, Matrix6x & J)
+{
+  J.resize(6, model_.nv);
+  J.setZero();
+  pinocchio::getFrameJacobian(model_, data_, id, pinocchio::LOCAL, J);
+}
+
+Eigen::Matrix<double, 6, 1> RobotModel::frameJdotVLocal(pinocchio::FrameIndex id)
+{
+  return pinocchio::getFrameAcceleration(model_, data_, id, pinocchio::LOCAL).toVector();
+}
+
 
 pinocchio::SE3 RobotModel::forwardKinematics(
   const Eigen::VectorXd & q_joints, pinocchio::FrameIndex id)
@@ -247,5 +297,7 @@ IKResult RobotModel::inverseKinematics(
   }
   return res;
 }
+
+
 
 }  // namespace pinocchio_controller

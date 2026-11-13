@@ -45,7 +45,7 @@ def generate_launch_description():
 
     command_interface_arg = DeclareLaunchArgument(
         name='command_interface',
-        default_value='position',
+        default_value='effort',
         description='Dice che interfaccia di comando utilizzare'
     )
 
@@ -83,7 +83,7 @@ def generate_launch_description():
             '-topic', 'robot_description',
             '-name', 'g1',
             '-allow_renaming', 'true',
-            '-z', '2'  # Opzionale: solleva leggermente il robot per evitare collisioni iniziali con il terreno
+            '-z', '0.75'  # Opzionale: solleva leggermente il robot per evitare collisioni iniziali con il terreno
         ]
     )
 
@@ -150,6 +150,7 @@ def generate_launch_description():
             '/right_hand_ft@geometry_msgs/msg/Wrench@ignition.msgs.Wrench',
             '/left_foot_ft@geometry_msgs/msg/Wrench@ignition.msgs.Wrench',
             '/right_foot_ft@geometry_msgs/msg/Wrench@ignition.msgs.Wrench',
+            '/robot_position@nav_msgs/msg/Odometry@ignition.msgs.Odometry',
         ],
 
         remappings=[
@@ -157,6 +158,7 @@ def generate_launch_description():
             ('/right_hand_ft', '/force_torque/right_hand'),
             ('/left_foot_ft', '/force_torque/left_foot'),
             ('/right_foot_ft', '/force_torque/right_foot'),
+            ('/robot_position', '/robot_position_in_world'),
         ],
     )
 

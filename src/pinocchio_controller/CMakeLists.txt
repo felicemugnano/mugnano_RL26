@@ -13,10 +13,11 @@ find_package(ament_cmake REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(std_msgs REQUIRED)
 find_package(sensor_msgs REQUIRED)
+find_package(nav_msgs REQUIRED)
 find_package(Eigen3 REQUIRED)
 find_package(pinocchio REQUIRED)
 
-# Libreria con il wrapper di Pinocchio (header e cpp in src/)
+# Libreria con il wrapper di Pinocchio (header in include/, cpp in src/)
 add_library(pinocchio_robot_model src/pinocchio_modello_robot.cpp)
 target_include_directories(pinocchio_robot_model PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
@@ -25,13 +26,16 @@ target_link_libraries(pinocchio_robot_model PUBLIC
   pinocchio::pinocchio
   Eigen3::Eigen)
 
-# Nodo controller
+# Nodo controller (header-only: foot_force.hpp e wbc_qp.hpp stanno in include/)
 add_executable(pinocchio_controller_node src/pinocchio_controller_node.cpp)
-target_link_libraries(pinocchio_controller_node pinocchio_robot_model)
+target_link_libraries(pinocchio_controller_node
+  pinocchio_robot_model
+  Eigen3::Eigen)
 ament_target_dependencies(pinocchio_controller_node
   rclcpp
   std_msgs
-  sensor_msgs)
+  sensor_msgs
+  nav_msgs)
 
 install(DIRECTORY include/ DESTINATION include)
 
