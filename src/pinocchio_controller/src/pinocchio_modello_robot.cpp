@@ -126,11 +126,11 @@ void RobotModel::setState(
 
 void RobotModel::update()
 {
-  pinocchio::computeAllTerms(model_, data_, q_, v_);  // M (triangolo sup.), nle, J, CoM
+  pinocchio::jacobianCenterOfMass(model_, data_, q_, false);   // data_.Jcom (prima di computeAllTerms)
+  pinocchio::computeAllTerms(model_, data_, q_, v_);
   data_.M.triangularView<Eigen::StrictlyLower>() =
     data_.M.transpose().triangularView<Eigen::StrictlyLower>();
-  // NUOVO: con a = 0 imposta le accelerazioni dei link e data_.acom[0] = Jcom_dot * v
-  pinocchio::centerOfMass(model_, data_, q_, v_, a_zero_);
+  pinocchio::centerOfMass(model_, data_, q_, v_, a_zero_);     // com, vcom, acom[0] = Jcom_dot*v
   pinocchio::updateFramePlacements(model_, data_);
 }
 

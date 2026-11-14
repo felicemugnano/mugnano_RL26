@@ -48,11 +48,12 @@ public:
   // Quantita' dinamiche
   const Eigen::MatrixXd & M() const {return data_.M;}      // simmetrica piena
   const Eigen::VectorXd & nle() const {return data_.nle;}  // h = Coriolis + gravita'
-  const Eigen::Vector3d & com() const {return data_.com[0];}
-  const Eigen::Vector3d & comVelocity() const {return data_.vcom[0];}
+  const Eigen::Vector3d & comPos() const {return data_.com[0];}
+  const Eigen::Vector3d & comVel() const {return data_.vcom[0];}
   double mass() const {return mass_;}
   // Limiti di coppia nell'ordine ros2_control (dall'URDF)
   const Eigen::VectorXd & effortLimits() const {return effort_limit_;}
+  Eigen::Matrix3d baseRotation() const{return Eigen::Quaterniond(q_[6], q_[3], q_[4], q_[5]).toRotationMatrix();} 
 
 
   pinocchio::FrameIndex frameId(const std::string & name) const;
@@ -90,8 +91,8 @@ public:
   Eigen::Matrix<double, 6, 1> frameJdotVLocal(pinocchio::FrameIndex id);
 
   // CoM: Jacobiano (3 x nv) e J_dot*v (3)
-  Eigen::MatrixXd comJacobian() const {return data_.Jcom;}
-  Eigen::Vector3d comJdotV() const {return data_.acom[0];}
+  Eigen::MatrixXd Jcom() const {return data_.Jcom;}
+  Eigen::Vector3d comDriftJdotV() const {return data_.acom[0];}
 
   // Mappa ros2_control -> indice in v (serve a buildSelection)
   const std::vector<int> & ctrlToV() const {return ctrl_to_v_;}
@@ -124,5 +125,4 @@ private:
   std::vector<pinocchio::FrameIndex> frame_ids_;  // id dei frame, nell'ordine di frame_names
   double mass_{0.0};
 };
-
-}  // namespace pinocchio_controller
+} // namespace pinocchio_controller

@@ -1,0 +1,12 @@
+/home/user/ros2_ws/src/build/pinocchio_controller/CMakeFiles/uninstall.dir
+/home/user/ros2_ws/src/build/pinocchio_controller/CMakeFiles/pinocchio_controller_uninstall.dir
+/home/user/ros2_ws/src/build/pinocchio_controller/CMakeFiles/pinocchio_robot_model.dir
+/home/user/ros2_ws/src/build/pinocchio_controller/CMakeFiles/MyQp.dir
+/home/user/ros2_ws/src/build/pinocchio_controller/CMakeFiles/pinocchio_controller_node.dir
+/home/user/ros2_ws/src/build/pinocchio_controller/CMakeFiles/test.dir
+/home/user/ros2_ws/src/build/pinocchio_controller/CMakeFiles/edit_cache.dir
+/home/user/ros2_ws/src/build/pinocchio_controller/CMakeFiles/rebuild_cache.dir
+/home/user/ros2_ws/src/build/pinocchio_controller/CMakeFiles/list_install_components.dir
+/home/user/ros2_ws/src/build/pinocchio_controller/CMakeFiles/install.dir
+/home/user/ros2_ws/src/build/pinocchio_controller/CMakeFiles/install/local.dir
+/home/user/ros2_ws/src/build/pinocchio_controller/CMakeFiles/install/strip.dir

@@ -1,0 +1,155 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="g1_with_control">
+
+  <!-- Modalita' di controllo: position | velocity | effort
+       Una sola command_interface per giunto (ign_ros2_control da' priorita' a velocity > position > effort). -->
+  <xacro:arg name="command_interface" default="position"/>
+
+  <xacro:include filename="$(find g1_description)/urdf/g1_29dof.urdf"/>
+
+<xacro:macro name="g1_joint" params="name">
+  <!-- Valore di default per tutti gli altri giunti -->
+  <xacro:property name="init_pos" value="0.0"/>
+
+  <!-- Busto Pitch (waist_pitch): -0.12 rad (inclina leggermente il torso indietro per compensare il peso anteriore) -->
+  <xacro:if value="${'waist_pitch' in name}">
+    <xacro:property name="init_pos" value="-0.12"/>
+  </xacro:if>
+
+  <!-- Anca Pitch (hip_pitch): -0.15 rad (mantiene il bacino bilanciato) -->
+  <xacro:if value="${'hip_pitch' in name}">
+    <xacro:property name="init_pos" value="-0.15"/>
+  </xacro:if>
+
+  <!-- Ginocchio (knee): +0.45 rad (flette le gambe abbassando il baricentro) -->
+  <xacro:if value="${'knee' in name}">
+    <xacro:property name="init_pos" value="0.45"/>
+  </xacro:if>
+
+  <!-- Caviglia Pitch (ankle_pitch): -0.30 rad (sposta il peso verso il centro del piede mantenendo la suola piatta) -->
+  <xacro:if value="${'ankle_pitch' in name}">
+    <xacro:property name="init_pos" value="-0.30"/>
+  </xacro:if>
+
+  <!-- Spalla Pitch (shoulder_pitch): +0.25 rad (porta le braccia leggermente indietro come contrappeso) -->
+  <xacro:if value="${'shoulder_pitch' in name}">
+    <xacro:property name="init_pos" value="0.25"/>
+  </xacro:if>
+
+  <!-- Spalla Roll Sinistra (left_shoulder_roll): +0.25 rad -->
+  <xacro:if value="${'left_shoulder_roll' in name}">
+    <xacro:property name="init_pos" value="0.25"/>
+  </xacro:if>
+
+  <!-- Spalla Roll Destra (right_shoulder_roll): -0.25 rad -->
+  <xacro:if value="${'right_shoulder_roll' in name}">
+    <xacro:property name="init_pos" value="-0.25"/>
+  </xacro:if>
+
+  <!-- Gomito (elbow): +1.25 rad (distende il braccio lungo il fianco evitando che sporga in avanti) -->
+  <xacro:if value="${'elbow' in name}">
+    <xacro:property name="init_pos" value="1.25"/>
+  </xacro:if>
+
+  <joint name="${name}">
+    <command_interface name="$(arg command_interface)"/>
+    <state_interface name="position">
+      <param name="initial_value">${init_pos}</param>
+    </state_interface>
+    <state_interface name="velocity"/>
+    <state_interface name="effort"/>
+  </joint>
+</xacro:macro>
+
+
+
+  <ros2_control name="G1IgnitionSystem" type="system">
+    <hardware>
+      <plugin>ign_ros2_control/IgnitionSystem</plugin>
+    </hardware>
+    <xacro:g1_joint name="left_hip_pitch_joint"/>
+    <xacro:g1_joint name="left_hip_roll_joint"/>
+    <xacro:g1_joint name="left_hip_yaw_joint"/>
+    <xacro:g1_joint name="left_knee_joint"/>
+    <xacro:g1_joint name="left_ankle_pitch_joint"/>
+    <xacro:g1_joint name="left_ankle_roll_joint"/>
+    <xacro:g1_joint name="right_hip_pitch_joint"/>
+    <xacro:g1_joint name="right_hip_roll_joint"/>
+    <xacro:g1_joint name="right_hip_yaw_joint"/>
+    <xacro:g1_joint name="right_knee_joint"/>
+    <xacro:g1_joint name="right_ankle_pitch_joint"/>
+    <xacro:g1_joint name="right_ankle_roll_joint"/>
+    <xacro:g1_joint name="waist_yaw_joint"/>
+    <xacro:g1_joint name="waist_roll_joint"/>
+    <xacro:g1_joint name="waist_pitch_joint"/>
+    <xacro:g1_joint name="left_shoulder_pitch_joint"/>
+    <xacro:g1_joint name="left_shoulder_roll_joint"/>
+    <xacro:g1_joint name="left_shoulder_yaw_joint"/>
+    <xacro:g1_joint name="left_elbow_joint"/>
+    <xacro:g1_joint name="left_wrist_roll_joint"/>
+    <xacro:g1_joint name="left_wrist_pitch_joint"/>
+    <xacro:g1_joint name="left_wrist_yaw_joint"/>
+    <xacro:g1_joint name="right_shoulder_pitch_joint"/>
+    <xacro:g1_joint name="right_shoulder_roll_joint"/>
+    <xacro:g1_joint name="right_shoulder_yaw_joint"/>
+    <xacro:g1_joint name="right_elbow_joint"/>
+    <xacro:g1_joint name="right_wrist_roll_joint"/>
+    <xacro:g1_joint name="right_wrist_pitch_joint"/>
+    <xacro:g1_joint name="right_wrist_yaw_joint"/>
+  </ros2_control>
+
+
+
+
+<xacro:macro name="ft_sensor" params="joint_name topic_name preserve:=false">
+  <gazebo reference="${joint_name}">
+    <xacro:if value="${preserve}">
+      <preserveFixedJoint>true</preserveFixedJoint>
+    </xacro:if>
+    <sensor name="${joint_name}_ft_sensor" type="force_torque">
+      <always_on>true</always_on>
+      <update_rate>500</update_rate>
+      <visualize>true</visualize>
+      <topic>${topic_name}</topic>
+      <force_torque>
+        <frame>child</frame>
+        <measure_direction>child_to_parent</measure_direction>
+      </force_torque>
+    </sensor>
+  </gazebo>
+</xacro:macro>
+
+<!--<xacro:ft_sensor joint_name="left_hand_palm_joint"   topic_name="left_hand_ft"  preserve="true"/>
+<xacro:ft_sensor joint_name="right_hand_palm_joint"  topic_name="right_hand_ft" preserve="true"/>  -->
+<xacro:ft_sensor joint_name="left_ankle_roll_joint"  topic_name="left_foot_ft"/>
+<xacro:ft_sensor joint_name="right_ankle_roll_joint" topic_name="right_foot_ft"/>
+
+
+<xacro:macro name="sole_frame" params="side">
+  <link name="${side}_sole_link"/>
+  <joint name="${side}_sole_joint" type="fixed">
+    <parent link="${side}_ankle_roll_link"/>
+    <child link="${side}_sole_link"/>
+    <origin xyz="0.035 0 -0.035" rpy="0 0 0"/>
+  </joint>
+</xacro:macro>
+<xacro:sole_frame side="left"/>
+<xacro:sole_frame side="right"/>
+
+
+  <gazebo>
+
+    <plugin filename="ignition-gazebo-odometry-publisher-system" name="ignition::gazebo::systems::OdometryPublisher">
+      <odom_frame>odom</odom_frame>
+      <robot_base_frame>pelvis</robot_base_frame>
+      <odom_topic>/robot_position</odom_topic>
+      <odom_publish_frequency>200</odom_publish_frequency>
+      <dimensions>3</dimensions>
+    </plugin>
+
+    <plugin filename="ign_ros2_control-system" name="ign_ros2_control::IgnitionROS2ControlPlugin">
+      <parameters>$(find g1_description)/config/g1_controller.yaml</parameters>
+    </plugin>
+  </gazebo>
+
+</robot>

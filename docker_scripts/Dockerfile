@@ -69,7 +69,8 @@ RUN apt-get install -y ros-humble-xacro \
     ros-humble-aruco-ros\
     ros-humble-usb-cam\
     ros-humble-cv-bridge\
-    ros-humble-pinocchio
+    ros-humble-pinocchio\
+    ros-humble-proxsuite
 USER user
 
 #Clean image
