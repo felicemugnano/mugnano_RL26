@@ -13,28 +13,35 @@ struct QpParams
   double w_posture = 1.0;
   double w_com = 100.0;
   double w_rot = 50.0;
+  double w_swing = 200.0;            // task del piede in volo
   double w_force = 1e-3;
   double reg = 1e-6;
 
   // guadagni PD (producono accelerazioni desiderate)
-  double Kp_com = 100.0, Kd_com = 20.0;
-  double Kp_rot = 100.0, Kd_rot = 20.0;
-  double Kp_contact = 100.0, Kd_contact = 20.0;   // Baumgarte sui piedi fermi
+  double Kp_com = 40.0, Kd_com = 12.6;
+  double Kp_rot = 40.0, Kd_rot = 12.6;
+  double Kp_contact = 100.0, Kd_contact = 20.0;   // Baumgarte sui piedi a terra
+  double Kp_swing = 300.0, Kd_swing = 35.0;       // inseguimento del piede in volo
+  double a_c_max = 50.0;             // limite alla correzione sui piedi a terra [m/s^2, rad/s^2]
 
   // contatto
   double mu = 0.5;
   double fmin = 10.0;                // [N]
+  double fz_cap = 600.0;             // [N] tetto di fz a carico pieno (rampa in doppio appoggio)
   // Piede nel frame della caviglia (ankle_roll_link). DA VERIFICARE sulla geometria del G1.
-  double x_min = -0.05, x_max = 0.12;
-  double y_min = -0.04, y_max = 0.04;
-  double sole_d = 0.03;              // altezza dell'origine del frame sopra la suola [m]
-  int debug_mask = 0; 
+  double x_min = -0.04, x_max = 0.11;
+  double y_min = -0.03, y_max = 0.03;
+  double sole_d = 0.035;             // altezza dell'origine del frame sopra la suola [m]
+
+  int max_iter = 200;
+  int debug_mask = 0;                // DEBUG: bit 1=fmin, 2=attrito, 4=CoP, 8=yaw, 16=limiti coppia
 };
 
 // Riferimenti per un singolo passo di controllo
 struct QpTargets
 {
   Eigen::VectorXd ddq_posture;       // size na, ordine Pinocchio (indice v - 6)
+  Eigen::VectorXd w_posture;         // opzionale, size na: peso per giunto (vuoto = QpParams::w_posture)
 
   Eigen::Vector3d com_ref = Eigen::Vector3d::Zero();
   Eigen::Vector3d vcom_ref = Eigen::Vector3d::Zero();
@@ -42,7 +49,12 @@ struct QpTargets
 
   Eigen::Matrix3d R_base_ref = Eigen::Matrix3d::Identity();   // orientamento tronco, mondo
 
-  std::vector<pinocchio::SE3> foot_ref;   // posa di riferimento di ogni piede (stesso ordine di feet)
+  // Per ogni piede (stesso ordine di feet):
+  std::vector<pinocchio::SE3> foot_ref;      // posa di riferimento (a terra o in volo)
+  std::vector<bool> contact;                 // vuoto = tutti a terra
+  std::vector<double> load;                  // 0..1, vuoto = 1 (tetto di fz in doppio appoggio)
+  std::vector<Eigen::Vector3d> foot_vel;     // velocita' lineare di riferimento (piede in volo)
+  std::vector<Eigen::Vector3d> foot_acc;     // accelerazione lineare di riferimento (piede in volo)
 
   Eigen::VectorXd tau_min, tau_max;  // size na, ordine Pinocchio
 };
@@ -57,5 +69,7 @@ public:
     const std::vector<pinocchio::FrameIndex> & feet,
     const QpTargets & T,
     Eigen::VectorXd & tau_output,    // size na, ordine Pinocchio
-    Eigen::VectorXd & forza_out);    // size 6*nc, wrench in LOCAL_WORLD_ALIGNED
+    Eigen::VectorXd & forza_out);    // size 6*feet.size(), LOCAL_WORLD_ALIGNED (zero per il piede in volo)
+
+  int last_status = -1;              // stato proxsuite dell'ultima chiamata (0 = risolto)
 };

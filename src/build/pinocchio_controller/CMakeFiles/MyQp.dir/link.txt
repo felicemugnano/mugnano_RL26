@@ -1,2 +1,0 @@
-/usr/bin/ar qc libMyQp.a CMakeFiles/MyQp.dir/src/MyQp.cpp.o
-/usr/bin/ranlib libMyQp.a

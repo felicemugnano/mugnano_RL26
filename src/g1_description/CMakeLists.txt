@@ -12,4 +12,8 @@ install(DIRECTORY urdf launch worlds config meshes
   DESTINATION share/${PROJECT_NAME}
 )
 
+ if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+  set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type" FORCE)
+endif()
+
 ament_package()

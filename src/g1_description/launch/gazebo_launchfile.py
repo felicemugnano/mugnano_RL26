@@ -83,9 +83,11 @@ def generate_launch_description():
             '-topic', 'robot_description',
             '-name', 'g1',
             '-allow_renaming', 'true',
-            '-z', '0.75'  # Opzionale: solleva leggermente il robot per evitare collisioni iniziali con il terreno
+            '-z', '0.777'  # Opzionale: solleva leggermente il robot per evitare collisioni iniziali con il terreno
         ]
     )
+
+
 
     gz_sim = IncludeLaunchDescription(
         PythonLaunchDescriptionSource([
@@ -134,13 +136,11 @@ def generate_launch_description():
         arguments=['joint_state_broadcaster', '--controller-manager', '/controller_manager'],
     )
 
-    # ==== CRUCIALE: Bridge ROS <-> Gazebo pulito e sicuro ====
     bridge_node = Node(
         package='ros_gz_bridge',
         executable='parameter_bridge',
         name='bridge_node',
         output='screen',
-
         parameters=[
             {'use_sim_time': use_sim_time}
         ],
@@ -151,6 +151,7 @@ def generate_launch_description():
             '/left_foot_ft@geometry_msgs/msg/Wrench@ignition.msgs.Wrench',
             '/right_foot_ft@geometry_msgs/msg/Wrench@ignition.msgs.Wrench',
             '/robot_position@nav_msgs/msg/Odometry@ignition.msgs.Odometry',
+            '/clock@rosgraph_msgs/msg/Clock[ignition.msgs.Clock'
         ],
 
         remappings=[
@@ -162,6 +163,7 @@ def generate_launch_description():
         ],
     )
 
+
     return LaunchDescription([
         set_ign_resource,
         set_gz_resource,
@@ -169,11 +171,12 @@ def generate_launch_description():
         command_interface_arg,
         use_sim_time_arg,
         node_robot_state_publisher,
+        spawn_joint_state_broadcaster,
+        spawn_effort,
         delayed_spawn,
         bridge_node,
         spawn_position,
-        spawn_velocity,
-        spawn_effort,
-        spawn_joint_state_broadcaster
+        spawn_velocity
+        
         
     ])

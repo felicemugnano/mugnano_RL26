@@ -1,2 +1,0 @@
-/usr/bin/ar qc libpinocchio_robot_model.a CMakeFiles/pinocchio_robot_model.dir/src/pinocchio_modello_robot.cpp.o
-/usr/bin/ranlib libpinocchio_robot_model.a

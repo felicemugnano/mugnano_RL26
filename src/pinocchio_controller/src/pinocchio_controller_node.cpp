@@ -1,4 +1,5 @@
 #include <algorithm>
+#include <cmath>
 #include <chrono>
 #include <memory>
 #include <string>
@@ -9,10 +10,12 @@
 
 #include "rclcpp/rclcpp.hpp"
 #include "sensor_msgs/msg/joint_state.hpp"
+#include "geometry_msgs/msg/wrench.hpp"
 #include "std_msgs/msg/float64_multi_array.hpp"
 #include <nav_msgs/msg/odometry.hpp>
 #include "pinocchio_modello_robot.hpp"
 #include "MyQp.hpp"
+#include "WalkManager.hpp"
 
 using namespace pinocchio_controller;
 using FloatArray = std_msgs::msg::Float64MultiArray;
@@ -38,6 +41,25 @@ public:
     declare_parameter("qp_debug_mask", 0);
     use_qp_ = get_parameter("use_qp").as_bool();
     qp_.params.debug_mask = get_parameter("qp_debug_mask").as_int();
+
+    // --- camminata ---
+    declare_parameter("walk", true);          // true = cammina dopo walk_delay secondi
+    declare_parameter("walk_delay", 3.0);      // attesa in piedi prima di partire [s]
+    declare_parameter("n_steps", 40);
+    declare_parameter("step_length", 0.25);    // [m]
+    declare_parameter("step_height", 0.04 );    // [m]
+    declare_parameter("t_ss", 0.8);            // appoggio singolo [s]
+    declare_parameter("t_ds", 0.4);            // doppio appoggio [s]
+    declare_parameter("use_contact_sensor", true);
+
+    use_contact_sensor_ = get_parameter("use_contact_sensor").as_bool();
+    walk_enabled_ = get_parameter("walk").as_bool();
+    walk_delay_ = get_parameter("walk_delay").as_double();
+    walk_.params.n_steps = get_parameter("n_steps").as_int();
+    walk_.params.step_length = get_parameter("step_length").as_double();
+    walk_.params.step_height = get_parameter("step_height").as_double();
+    walk_.params.t_ss = get_parameter("t_ss").as_double();
+    walk_.params.t_ds = get_parameter("t_ds").as_double();
 
     if (!(cmd_interface_ == "position" || cmd_interface_ == "velocity" ||
       cmd_interface_ == "effort"))
@@ -109,6 +131,16 @@ public:
       tau_lim_pin_[robot_.ctrlToV()[i] - 6] = robot_.effortLimits()[i];   // ordine Pinocchio
     }
     tau_last_ = Eigen::VectorXd::Zero(nj_);
+
+    // peso della postura per giunto (ordine Pinocchio): basso sulle gambe, che devono
+    // essere libere di seguire CoM e piedi
+    w_post_pin_ = Eigen::VectorXd::Ones(nj_);
+    for (int i = 0; i < nj_; ++i) {
+      const std::string & n = joint_names_[i];
+      const bool leg = n.find("hip") != std::string::npos ||
+        n.find("knee") != std::string::npos || n.find("ankle") != std::string::npos;
+      if (leg) {w_post_pin_[robot_.ctrlToV()[i] - 6] = 0.05;}
+    }
     declare_parameter("com_shift_x", 0.0);     // spostamento in avanti del CoM [m], a rampa
     get_parameter("com_shift_x", com_shift_x_);
 
@@ -143,6 +175,14 @@ public:
     odom_sub_ = create_subscription<nav_msgs::msg::Odometry>(
       "/robot_position_in_world", 10,
       std::bind(&G1PubSub::robot_position_in_world_callback, this, std::placeholders::_1));
+
+    left_sensor_foot = create_subscription<geometry_msgs::msg::Wrench>(
+      "/force_torque/left_foot", 10,
+      std::bind(&G1PubSub::left_sensor_foot_callback, this, std::placeholders::_1));
+
+    right_sensor_foot = create_subscription<geometry_msgs::msg::Wrench>(
+      "/force_torque/right_foot", 10,
+      std::bind(&G1PubSub::right_sensor_foot_callback, this, std::placeholders::_1));
     
 
     std::string topic = "/effort_controller/commands";
@@ -150,10 +190,8 @@ public:
     if (cmd_interface_ == "velocity") {topic = "/velocity_controller/commands";}
     cmd_pub_ = create_publisher<FloatArray>(topic, 10);
 
-    timer_ = create_wall_timer(1ms, std::bind(&G1PubSub::control_loop, this));
+    timer_ = create_wall_timer(2ms, std::bind(&G1PubSub::control_loop, this));
     RCLCPP_INFO(get_logger(), "Nodo pronto, attendo /joint_states ...");
-
-
   }
 
 private:
@@ -166,31 +204,81 @@ private:
       if (k < msg.position.size()) {q_joints_[it->second] = msg.position[k];}
       if (k < msg.velocity.size()) {dq_joints_[it->second] = msg.velocity[k];}
     }
+    updateStamp(rclcpp::Time(msg.header.stamp).seconds());
     joint_state_available_ = true;
   }
 
 
-  void robot_position_in_world_callback(const nav_msgs::msg::Odometry & msg)
+void robot_position_in_world_callback(const nav_msgs::msg::Odometry & msg)
 {
   const auto & p = msg.pose.pose.position;
   const auto & q = msg.pose.pose.orientation;
-  const auto & v = msg.twist.twist.linear;
-  const auto & w = msg.twist.twist.angular;
+  const Eigen::Vector3d pos(p.x, p.y, p.z);
+  Eigen::Quaterniond quat(q.w, q.x, q.y, q.z);
+  quat.normalize();
+  const double stamp = rclcpp::Time(msg.header.stamp).seconds();
 
-  base_pos_ = {p.x, p.y, p.z};
-  base_quat_ = Eigen::Quaterniond(q.w, q.x, q.y, q.z);
-  base_quat_.normalize();
+  // velocita' = differenza tra questa posa e la precedente, divisa per il tempo trascorso
+  if (have_prev_pose_ && stamp > prev_stamp_) {
+    const double dt = stamp - prev_stamp_;
+    const Eigen::Vector3d lin = (pos - prev_pos_) / dt;
+    const Eigen::AngleAxisd aa(quat * prev_quat_.inverse());
+    const Eigen::Vector3d ang = aa.axis() * aa.angle() / dt;
+    if (lin.allFinite() && ang.allFinite() && lin.norm() < 10.0 && ang.norm() < 30.0) {
+      base_lin_vel_ = lin;
+      base_ang_vel_ = ang;
+    }
+  }
+  prev_pos_ = pos;
+  prev_quat_ = quat;
+  prev_stamp_ = stamp;
+  have_prev_pose_ = true;
 
-  const Eigen::Vector3d lin(v.x, v.y, v.z), ang(w.x, w.y, w.z);
-  const bool valid = lin.allFinite() && ang.allFinite() &&
-    lin.norm() < 10.0 && ang.norm() < 30.0;
-  if (valid) {
-    base_lin_vel_ = lin;
-    base_ang_vel_ = ang;
-  }   // altrimenti tengo l'ultima velocita' valida
-
+  base_pos_ = pos;
+  base_quat_ = quat;
+  updateStamp(stamp);
   odom_available_ = true;
 }
+
+void updateContact(int k, double fz)
+{
+  // soglia diversa a seconda dello stato attuale (isteresi)
+  const bool candidate = foot_contact_[k] ? (fz > F_OFF_) : (fz > F_ON_);
+  if (candidate == foot_contact_[k]) {contact_count_[k] = 0; return;}
+  if (++contact_count_[k] >= N_CONFIRM_) {
+    foot_contact_[k] = candidate;
+    contact_count_[k] = 0;
+    /*RCLCPP_INFO(get_logger(), "SENSORE %s: %s (fz=%.1f)",
+      k == 0 ? "sx" : "dx", candidate ? "A TERRA" : "IN ARIA", fz);*/
+  }
+}
+
+void left_sensor_foot_callback(const geometry_msgs::msg::Wrench & msg)
+  {
+    foot_force_[0] = {msg.force.x, msg.force.y, msg.force.z};
+    foot_torque_[0] = {msg.torque.x, msg.torque.y, msg.torque.z};   // sinistro
+    ft_available_[0] = true;
+    updateContact(0, msg.force.z);   //piede sinistro
+
+  }
+
+void right_sensor_foot_callback(const geometry_msgs::msg::Wrench & msg)
+  {
+    foot_force_[1] = {msg.force.x, msg.force.y, msg.force.z};
+    foot_torque_[1] = {msg.torque.x, msg.torque.y, msg.torque.z};   // destro
+    ft_available_[1] = true;
+    updateContact(1, msg.force.z);   //piede destro
+  }
+
+
+
+
+  
+
+  // Tempo del controllo: quello dei messaggi del simulatore (se valorizzato), cosi' la
+  // camminata resta sincronizzata anche se la simulazione non gira in tempo reale.
+  void updateStamp(double s) {if (s > stamp_) {stamp_ = s;}}
+  double timeNow() {return (stamp_ > 0.0) ? stamp_ : now().seconds();}
 
 
   /*void control_loop()
@@ -258,35 +346,37 @@ private:
   R0_ = robot_.baseRotation();
   foot_ref_.clear();
   for (const auto id : feet_) {foot_ref_.push_back(robot_.framePlacement(id));}
-    t0_ = now();
+    t0_s_ = timeNow();
     initialized_ = true;
   }
 
+  /*RCLCPP_INFO_THROTTLE(get_logger(), *get_clock(), 1000, "CoM: x=%.3f y=%.3f z=%.3f",
+    robot_.comPos().x(), robot_.comPos().y(), robot_.comPos().z());*/
+  
 
-  RCLCPP_INFO_THROTTLE(get_logger(), *get_clock(), 1000, "CoM: x=%.3f y=%.3f z=%.3f",
-    robot_.comPos().x(), robot_.comPos().y(), robot_.comPos().z());
+  
 
-  const double t = (now() - t0_).seconds();
+  const double t = timeNow() - t0_s_;
   const double s = std::min(t / 3.0, 1.0);
 
   // --- IK del braccio destro ---
   Eigen::Vector3d target_position = init_hand_pose_.translation();
-  target_position.z() += s * 0.2;
-  target_position.x() += s * 0.2;
-  target_position.y() += s * -0.1;
+  //target_position.z() += s * 0.2;
+  //target_position.x() += s * 0.2;
+  //target_position.y() += s * -0.1;
   const pinocchio::SE3 target(init_hand_pose_.rotation(), target_position);
   const auto res = robot_.inverseKinematics(right_hand_id_, target, q_cmd_);
-  RCLCPP_INFO_THROTTLE(get_logger(), *get_clock(), 1000, "IK: converged=%d err=%.4f it=%d",
-    res.converged, res.error_norm, res.iterations);
+  /*RCLCPP_INFO_THROTTLE(get_logger(), *get_clock(), 1000, "IK: converged=%d err=%.4f it=%d",
+    res.converged, res.error_norm, res.iterations);*/
 
   if (cmd_interface_ == "position") {
     for (int i = 0; i < nj_; ++i) {desired_commands_[i] = q_cmd_[i];}
   } else if (cmd_interface_ == "velocity") {
     std::fill(desired_commands_.begin(), desired_commands_.end(), 0.0);
   } else {
-    RCLCPP_INFO_ONCE(get_logger(), "nj=%d q_cmd=%ld q=%ld dq=%ld lim=%ld ctrl=%zu",
+    /*RCLCPP_INFO_ONCE(get_logger(), "nj=%d q_cmd=%ld q=%ld dq=%ld lim=%ld ctrl=%zu",
     nj_, (long)q_cmd_.size(), (long)q_joints_.size(), (long)dq_joints_.size(),
-    (long)tau_lim_pin_.size(), robot_.ctrlToV().size());
+    (long)tau_lim_pin_.size(), robot_.ctrlToV().size());*/
     // postura: accelerazioni desiderate (ordine Pinocchio)
     QpTargets T;
     T.ddq_posture = Eigen::VectorXd::Zero(nj_);
@@ -300,10 +390,61 @@ private:
     T.foot_ref = foot_ref_;
     T.tau_min = -tau_lim_pin_;
     T.tau_max = tau_lim_pin_;
+    T.w_posture = w_post_pin_;
+
+    // --- camminata: sovrascrive i riferimenti di CoM e piedi ---
+    if (walk_enabled_ && !walk_.started() && t >= walk_delay_) {
+      walk_.params.com_height = T.com_ref.z() -
+        (0.5 * (foot_ref_[0].translation().z() + foot_ref_[1].translation().z()) -
+        qp_.params.sole_d);
+      walk_.start(t, T.com_ref, foot_ref_);
+      /*RCLCPP_INFO(get_logger(), "Camminata: %d passi da %.2f m",
+        walk_.params.n_steps, walk_.params.step_length);*/
+    }
+    const bool sensor_ok = use_contact_sensor_ && ft_available_[0] && ft_available_[1];
+    walk_.update(t, robot_, feet_, foot_ref_, T, sensor_ok ? foot_contact_ : nullptr);
+
+    /*RCLCPP_INFO_THROTTLE(get_logger(), *get_clock(), 500,
+    "QUOTE caviglia sx=%.3f dx=%.3f | rif sx=%.3f dx=%.3f | base z=%.3f | CoM z=%.3f rif=%.3f",
+    robot_.framePlacement(feet_[0]).translation().z(),
+    robot_.framePlacement(feet_[1]).translation().z(),
+    foot_ref_[0].translation().z(), foot_ref_[1].translation().z(),
+    base_pos_.z(), robot_.comPos().z(), T.com_ref.z());*/
+
+    /*stampa ogni cambio di stato dei piedi
+    for (int k = 0; k < 2; ++k) {
+      const int st = walk_.footState(k);
+      if (st != prev_foot_state_[k]) {
+        static const char * names[4] = {"a terra", "in volo", "TOCCO IN ANTICIPO", "IN ATTESA DEL SUOLO"};
+        RCLCPP_INFO(get_logger(), "PIEDE %s: %s (fz=%.1f)",
+          k == 0 ? "sx" : "dx", names[st], foot_force_[k].z());
+        prev_foot_state_[k] = st;
+      }
+    }
+
+    if (ft_available_[0] && ft_available_[1]) {
+      RCLCPP_INFO_THROTTLE(get_logger(), *get_clock(), 50,
+        "FORZA sx=(%.1f %.1f %.1f) dx=(%.1f %.1f %.1f) | piano sx=%d dx=%d",
+        foot_force_[0].x(), foot_force_[0].y(), foot_force_[0].z(),
+        foot_force_[1].x(), foot_force_[1].y(), foot_force_[1].z(),
+        T.contact.empty() ? 1 : (int)T.contact[0], T.contact.empty() ? 1 : (int)T.contact[1]);
+    }*/
+
+    /*if (walk_.started()) {
+      RCLCPP_INFO_THROTTLE(get_logger(), *get_clock(), 500,
+        "passo %d%s | CoM ref=(%.3f %.3f) | contatti sx=%d dx=%d",
+        walk_.last().step, walk_.finished(t) ? " (finita)" : "",
+        T.com_ref.x(), T.com_ref.y(), (int)T.contact[0], (int)T.contact[1]);
+    }*/
 
     Eigen::VectorXd tau_pin, f;
     Eigen::VectorXd tau_ctrl = Eigen::VectorXd::Zero(nj_);   // DEVE essere dimensionato
+
+    const auto tq0 = std::chrono::steady_clock::now();
     const bool ok = use_qp_ && qp_.solve(robot_, feet_, T, tau_pin, f);
+    /*const double qp_ms =
+    std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - tq0).count();
+    RCLCPP_INFO_THROTTLE(get_logger(), *get_clock(), 1000, "QP: %.2f ms", qp_ms);*/
 
     if (ok) {
       robot_.tauPinToControl(tau_pin, tau_ctrl);
@@ -312,12 +453,38 @@ private:
         RCLCPP_INFO_THROTTLE(get_logger(), *get_clock(), 1000,
           "fz sinistro=%.1f destro=%.1f", f[2], f[8]);
       }
+    } else if (walk_.started()) {
+      // in camminata il PD + gravita' su due piedi sarebbe sbagliato: tengo l'ultima coppia valida
+      tau_ctrl = tau_last_;
+      RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 1000,
+        "QP fallito (status %d): tengo l'ultima coppia", qp_.last_status);
     } else {
       // fallback: PD + gravita'
       tau_ctrl = Kp_vec_.cwiseProduct(q_cmd_ - q_joints_) - Kd_vec_.cwiseProduct(dq_joints_) +
         robot_.staticTorques(feet_);
       RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 1000, "QP fallito: uso PD + gravita'");
     }
+
+    // debug a 0.777
+    /*if (walk_.started() && ok && f.size() >= 12) {
+      const Eigen::Matrix3d Rb = robot_.baseRotation();
+      const double pitch = std::asin(-Rb(2, 0)), roll = std::atan2(Rb(2, 1), Rb(2, 2));
+      const Eigen::Vector3d ce = robot_.comPos() - T.com_ref;
+      double cop[2][2] = {{0, 0}, {0, 0}};
+      for (int k = 0; k < 2; ++k) {
+        const double fz = foot_force_[k].z();
+        if (fz > 30.0) {cop[k][0] = -foot_torque_[k].y() / fz; cop[k][1] = foot_torque_[k].x() / fz;}
+      }
+      (get_logger(), *get_clock(), 50,
+        "DIAG passo=%d c=%d%d | errCoM=(%.3f %.3f %.3f) | roll=%.3f pitch=%.3f | "
+        "fz mis=(%.0f %.0f) qp=(%.0f %.0f) | CoP sx=(%.3f %.3f) dx=(%.3f %.3f) | cav z=(%.3f %.3f)",
+        walk_.last().step, (int)T.contact[0], (int)T.contact[1], ce.x(), ce.y(), ce.z(), roll, pitch,
+        foot_force_[0].z(), foot_force_[1].z(), f[2], f[8],
+        cop[0][0], cop[0][1], cop[1][0], cop[1][1],
+        robot_.framePlacement(feet_[0]).translation().z(),
+        robot_.framePlacement(feet_[1]).translation().z());
+    }*/
+
     tau_ctrl = tau_ctrl.cwiseMax(-robot_.effortLimits()).cwiseMin(robot_.effortLimits());
     for (int i = 0; i < nj_; ++i) {desired_commands_[i] = tau_ctrl[i];}
   }
@@ -329,11 +496,15 @@ private:
 
   RobotModel robot_;
   MyQp qp_; 
+  WalkManager walk_;
+
   std::vector<std::string> joint_names_;
   std::unordered_map<std::string, size_t> name_to_idx_;
 
   rclcpp::Subscription<sensor_msgs::msg::JointState>::SharedPtr joint_sub_;
   rclcpp::Subscription<nav_msgs::msg::Odometry>::SharedPtr odom_sub_;
+  rclcpp::Subscription<geometry_msgs::msg::Wrench>::SharedPtr left_sensor_foot;
+  rclcpp::Subscription<geometry_msgs::msg::Wrench>::SharedPtr right_sensor_foot;
   rclcpp::Publisher<FloatArray>::SharedPtr cmd_pub_;
   rclcpp::TimerBase::SharedPtr timer_;
 
@@ -354,7 +525,19 @@ private:
   Eigen::Matrix3d R0_ = Eigen::Matrix3d::Identity();
   Eigen::VectorXd tau_lim_pin_, tau_last_;
   double com_shift_x_{0.0};
-  double Kp_acc_{100.0}, Kd_acc_{20.0}; 
+  double Kp_acc_{100.0}, Kd_acc_{20.0};
+  bool use_contact_sensor_{false};
+  int prev_foot_state_[2] = {0, 0};
+
+  Eigen::Vector3d foot_force_[2] = {Eigen::Vector3d::Zero(), Eigen::Vector3d::Zero()};  // 0 = sx, 1 = dx
+  Eigen::Vector3d foot_torque_[2] = {Eigen::Vector3d::Zero(), Eigen::Vector3d::Zero()};
+  bool ft_available_[2] = {false, false};
+  bool foot_contact_[2] = {true, true};   // stato rilevato dal sensore: 0 = sx, 1 = dx
+  int contact_count_[2] = {0, 0};
+  const double F_ON_ = 30.0, F_OFF_ = 15.0;   // soglie [N]
+  const int N_CONFIRM_ = 3;                   // campioni consecutivi
+  
+    
 
   int nj_{0};
   bool joint_state_available_{false};
@@ -368,7 +551,19 @@ private:
   rclcpp::Time t0_;
   rclcpp::Time time_;
   bool use_qp_{true};
-  int odom_count_{0};
+
+
+  Eigen::Vector3d prev_pos_ = Eigen::Vector3d::Zero();
+  Eigen::Quaterniond prev_quat_ = Eigen::Quaterniond::Identity();
+  double prev_stamp_{0.0};
+  bool have_prev_pose_{false};
+
+  
+  bool walk_enabled_{false};
+  double walk_delay_{3.0};
+  Eigen::VectorXd w_post_pin_;
+  double stamp_{0.0};
+  double t0_s_{0.0};
   
 };
 
