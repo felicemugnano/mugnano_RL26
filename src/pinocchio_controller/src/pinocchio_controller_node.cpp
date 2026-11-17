@@ -16,6 +16,10 @@
 #include "pinocchio_modello_robot.hpp"
 #include "MyQp.hpp"
 #include "WalkManager.hpp"
+#include "g1_msgs_for_walk/msg/footstep.hpp"
+#include "g1_msgs_for_walk/msg/footstep_array.hpp"
+#include "g1_msgs_for_walk/srv/plan_footsteps.hpp"
+#include "g1_msgs_for_walk/action/walking_feedback.hpp"
 
 using namespace pinocchio_controller;
 using FloatArray = std_msgs::msg::Float64MultiArray;

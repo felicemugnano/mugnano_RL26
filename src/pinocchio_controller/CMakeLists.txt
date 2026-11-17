@@ -17,6 +17,7 @@ find_package(nav_msgs REQUIRED)
 find_package(Eigen3 REQUIRED)
 find_package(pinocchio REQUIRED)
 find_package(proxsuite REQUIRED)
+find_package(g1_msgs_for_walk REQUIRED)
 
 # Libreria con il wrapper di Pinocchio (header in include/, cpp in src/)
 add_library(pinocchio_robot_model src/pinocchio_modello_robot.cpp)
@@ -44,6 +45,7 @@ target_link_libraries(pinocchio_controller_node
   MyQp
   Eigen3::Eigen)
 ament_target_dependencies(pinocchio_controller_node
+  g1_msgs_for_walk
   rclcpp
   std_msgs
   sensor_msgs

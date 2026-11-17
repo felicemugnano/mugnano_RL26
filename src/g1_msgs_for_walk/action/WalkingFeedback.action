@@ -1,0 +1,8 @@
+geometry_msgs/Pose goal
+---
+bool success
+geometry_msgs/Pose left_foot     # pose finali
+geometry_msgs/Pose right_foot
+---
+int32 step                       # passo in corso
+int32 n_steps
