@@ -169,12 +169,20 @@ bool MyQp::solve(
     for (int s : {+1, -1}) {C(r, fy) = s; C(r, fz) = -P.mu; ++r;}
     // CoP dentro la suola. Il wrench e' al frame della caviglia, d sopra la suola:
     //   x_cop = -(ty + d fx)/fz in [x_min, x_max],  y_cop = (tx - d fy)/fz in [y_min, y_max]
-    C(r, ty) = -1; C(r, fx) = -d; C(r, fz) = -P.x_max; ++r;
-    C(r, ty) = +1; C(r, fx) = +d; C(r, fz) = +P.x_min; ++r;
-    C(r, tx) = +1; C(r, fy) = -d; C(r, fz) = -P.y_max; ++r;
-    C(r, tx) = -1; C(r, fy) = +d; C(r, fz) = +P.y_min; ++r;
+        // CoP nel frame del piede: il wrench e' nel frame del mondo, lo ruoto con Rf
+    const Eigen::Matrix3d Rf = robot.framePlacement(feet[ci[j]]).rotation();
+    auto addF = [&](int row, int i, double a) {   // a * componente locale i della forza
+        for (int w = 0; w < 3; ++w) {C(row, c0 + w) += a * Rf(w, i);}
+      };
+    auto addM = [&](int row, int i, double a) {   // a * componente locale i del momento
+        for (int w = 0; w < 3; ++w) {C(row, c0 + 3 + w) += a * Rf(w, i);}
+      };
+    addM(r, 1, -1.0); addF(r, 0, -d); C(r, fz) = -P.x_max; ++r;
+    addM(r, 1, +1.0); addF(r, 0, +d); C(r, fz) = +P.x_min; ++r;
+    addM(r, 0, +1.0); addF(r, 1, -d); C(r, fz) = -P.y_max; ++r;
+    addM(r, 0, -1.0); addF(r, 1, +d); C(r, fz) = +P.y_min; ++r;
     // momento di imbardata (approssimazione lineare conservativa)
-    for (int s : {+1, -1}) {C(r, tz) = s; C(r, fz) = -P.mu * (lx + ly); ++r;}
+    for (int s : {+1, -1}) {C(r, tz) = s; C(r, fz) = -P.yaw_arm; ++r;}
 
     // DEBUG: disattiva gruppi di vincoli
     if (mask & 1) {u(r0) = INF;}

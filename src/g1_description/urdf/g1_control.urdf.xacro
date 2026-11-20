@@ -119,11 +119,11 @@
   </gazebo>
 </xacro:macro>
 
-<!--<xacro:ft_sensor joint_name="left_hand_palm_joint"   topic_name="left_hand_ft"  preserve="true"/>
-<xacro:ft_sensor joint_name="right_hand_palm_joint"  topic_name="right_hand_ft" preserve="true"/>  -->
+
 <xacro:ft_sensor joint_name="left_ankle_roll_joint"  topic_name="left_foot_ft"/>
 <xacro:ft_sensor joint_name="right_ankle_roll_joint" topic_name="right_foot_ft"/>
-
+<!--<xacro:ft_sensor joint_name="left_hand_palm_joint"   topic_name="left_hand_ft"  preserve="true"/>
+<xacro:ft_sensor joint_name="right_hand_palm_joint"  topic_name="right_hand_ft" preserve="true"/>  -->
 
 <xacro:macro name="sole_frame" params="side">
   <link name="${side}_sole_link"/>

@@ -1,60 +1,65 @@
 #pragma once
 
-// Collega il generatore di camminata (WalkingPattern) ai riferimenti del QP (QpTargets).
-// Convenzione: feet[0] = piede sinistro, feet[1] = piede destro.
+// Logica di contatto con il sensore F/T, estratta dal vecchio WalkManager (comportamento identico).
+//
+// Ingresso : riferimento di ciascun piede secondo il piano (WalkFootRef: posizione, contatto, carico, fase)
+//            + sensore (sensed[k] = il piede k sente il suolo), se disponibile.
+// Uscita   : in T, per ciascun piede: foot_ref, contact, load, foot_vel, foot_acc.
+//
+// Il piano decide lo stacco, il sensore decide l'atterraggio:
+//   - tocco in anticipo : il sensore vede il suolo dopo early_phase_min del volo
+//   - tocco in ritardo  : il volo e' finito ma il piede non ha toccato, continua a scendere
+//   - rampa del carico  : dopo l'atterraggio reale il carico ammesso sale in load_ramp_time
+//
+// Non sa nulla di pattern, scheduler o velocita': e' valida con qualsiasi sorgente di WalkFootRef.
+// Non tocca com_ref / vcom_ref / acom_ref.
 
+#include <algorithm>
 #include <vector>
 #include <Eigen/Dense>
 #include <pinocchio/spatial/se3.hpp>
-#include <algorithm>
 
 #include "MyQp.hpp"
-#include "WalkingPattern.hpp"
+#include "WalkTypes.hpp"
 
-class WalkManager
+class ContactLogic
 {
 public:
-  WalkParams params;
   double early_phase_min = 0.8;   // il tocco anticipato vale solo dopo questa frazione del volo
   double late_descent_vel = 0.20; // [m/s] discesa del piede se a fine volo non ha ancora toccato
   double late_max_depth = 0.04;   // [m] discesa massima oltre la quota pianificata
-  double load_ramp_time = 0.15;   // [s] rampa del carico ammesso dopo l'atterraggio
+  double load_ramp_time = 0.3;   // [s] rampa del carico ammesso dopo l'atterraggio
 
-  bool started() const {return started_;}
-  bool finished(double t) const {return started_ && (t - t_start_) >= pattern_.duration();}
-  const WalkSample & last() const {return last_;}
-  int footState(int k) const {return state_[k];}
+  // stato per piede: 0 = a terra, 1 = in volo, 2 = toccato in anticipo, 3 = in attesa del suolo
+  int state(int k) const {return state_[k];}
 
-  // t: tempo attuale [s]; com_ref: riferimento attuale del CoM (robot fermo);
-  // foot_ref: riferimenti di contatto attuali dei due piedi (sinistro, destro).
-  void start(double t, const Eigen::Vector3d & com_ref, const std::vector<pinocchio::SE3> & foot_ref)
+  void reset()
   {
-    pattern_.plan(params, com_ref, foot_ref[0].translation(), foot_ref[1].translation());
-    t_start_ = t;
-    prev_contact_[0] = prev_contact_[1] = true;
     for (int k = 0; k < 2; ++k) {
-    lifted_[k] = early_[k] = late_[k] = false;
-    td_time_[k] = -1e9;
-    state_[k] = 0;
-}
-    started_ = true;
+      prev_contact_[k] = true;
+      lifted_[k] = false;
+      early_[k] = false;
+      late_[k] = false;
+      td_time_[k] = -1e9;
+      state_[k] = 0;
+    }
   }
 
-  // Riempie i riferimenti di CoM e piedi in T. Aggiorna foot_ref (riferimento di contatto)
-  // nel momento in cui un piede torna a terra.
+    // yaw di partenza e rotazioni iniziali dei piedi (da Walker::start)
+  void setInitialRotation(double yaw0, const Eigen::Matrix3d & rot_left, const Eigen::Matrix3d & rot_right)
+  {
+    yaw0_ = yaw0;
+    rot0_[0] = rot_left;
+    rot0_[1] = rot_right;
+  }
+
+  // ref[0], ref[1]: riferimenti del piano per il piede sinistro e destro.
+  // foot_ref: riferimento di contatto di ciascun piede, aggiornato quando il piede atterra.
   void update(
-    double t, pinocchio_controller::RobotModel & robot,
+    double t, const WalkFootRef * ref, pinocchio_controller::RobotModel & robot,
     const std::vector<pinocchio::FrameIndex> & feet,
     std::vector<pinocchio::SE3> & foot_ref, QpTargets & T, const bool * sensed = nullptr)
   {
-    if (!started_) {return;}
-    last_ = pattern_.sample(t - t_start_);
-    const WalkSample & s = last_;
-
-    T.com_ref = s.com;
-    T.vcom_ref = s.vcom;
-    T.acom_ref = s.acom;
-
     T.foot_ref.resize(2);
     T.contact.assign(2, true);
     T.load.assign(2, 1.0);
@@ -62,7 +67,7 @@ public:
     T.foot_acc.assign(2, Eigen::Vector3d::Zero());
 
     for (int k = 0; k < 2; ++k) {
-      const WalkFootRef & f = s.foot[k];
+      const WalkFootRef & f = ref[k];
       const bool plan_contact = f.contact;              // cosa dice il piano adesso
       const bool was_plan_contact = prev_contact_[k];   // cosa diceva al ciclo prima
       prev_contact_[k] = plan_contact;
@@ -71,7 +76,7 @@ public:
       auto latch = [&](bool use_actual_z) {
           Eigen::Vector3d p = robot.framePlacement(feet[k]).translation();
           if (!use_actual_z) {p.z() = f.p.z();}         // quota del piano invece di quella reale
-          foot_ref[k] = pinocchio::SE3(foot_ref[k].rotation(), p);
+          foot_ref[k] = pinocchio::SE3(footRotation(k, f.yaw), p);
           td_time_[k] = t;                              // istante dell'atterraggio
         };
 
@@ -91,9 +96,8 @@ public:
           }
         }
         contact = early_[k];                         // a terra solo se ha toccato in anticipo
-      }
-      else {
-          // ---------- il piano dice: a terra ----------
+      } else {
+        // ---------- il piano dice: a terra ----------
         if (!was_plan_contact && !early_[k]) {       // istante di atterraggio previsto dal piano
           if (!sensed) {
             latch(false);                            // senza sensore: mi fido del piano
@@ -115,7 +119,8 @@ public:
             const double dz = std::min(late_descent_vel * (t - late_t0_[k]), late_max_depth);
             p_sw = late_p_[k];
             p_sw.z() -= dz;
-            v_sw = Eigen::Vector3d(0, 0, dz < late_max_depth ? -late_descent_vel : 0.0);
+            v_sw = Eigen::Vector3d::Zero();
+            if (dz < late_max_depth) {v_sw.z() = -late_descent_vel;}
             a_sw.setZero();
             contact = false;                         // per il QP e' ancora in volo
           }
@@ -124,7 +129,8 @@ public:
 
       T.contact[k] = contact;
       if (contact) {
-        double load = plan_contact ? f.load : 0.0;    // quello che concede il piano
+        double load = 0.0;
+        if (plan_contact) {load = f.load;}           // quello che concede il piano
         if (sensed) {
           // rampa che parte dall'atterraggio reale
           const double ramp = std::min(std::max((t - td_time_[k]) / load_ramp_time, 0.0), 1.0);
@@ -132,32 +138,45 @@ public:
         }
         T.load[k] = load;
         T.foot_ref[k] = foot_ref[k];
-      }
-      else {
+      } else {
         T.load[k] = 0.0;
-        T.foot_ref[k] = pinocchio::SE3(foot_ref[k].rotation(), p_sw);
+        T.foot_ref[k] = pinocchio::SE3(footRotation(k, f.yaw), p_sw);
         T.foot_vel[k] = v_sw;
         T.foot_acc[k] = a_sw;
       }
-      state_[k] = contact ? (early_[k] && !plan_contact ? 2 : 0) : (late_[k] ? 3 : 1);
+
+      if (contact) {
+        if (early_[k] && !plan_contact) {
+          state_[k] = 2;
+        } else {
+          state_[k] = 0;
+        }
+      } else {
+        if (late_[k]) {
+          state_[k] = 3;
+        } else {
+          state_[k] = 1;
+        }
+      }
     }
-
-
   }
 
+private:
+  bool prev_contact_[2] = {true, true};
+  bool lifted_[2] = {false, false};     // in questo volo il sensore ha gia' visto il piede staccato
+  bool early_[2] = {false, false};      // in questo volo il piede ha toccato in anticipo
+  bool late_[2] = {false, false};       // il volo e' finito ma il piede non ha ancora toccato
+  double td_time_[2] = {-1e9, -1e9};    // istante dell'ultimo atterraggio reale
+  double late_t0_[2] = {0.0, 0.0};      // istante in cui e' cominciata l'attesa del suolo
+  Eigen::Vector3d late_p_[2] = {Eigen::Vector3d::Zero(), Eigen::Vector3d::Zero()};  // punto da cui scendere
+  int state_[2] = {0, 0};               // per i log
+  double yaw0_ = 0.0;
+  Eigen::Matrix3d rot0_[2] = {Eigen::Matrix3d::Identity(), Eigen::Matrix3d::Identity()};
 
-  private:
-    WalkingPattern pattern_;
-    WalkSample last_;
-    double t_start_ = 0.0;
-    bool started_ = false;
-    bool prev_contact_[2] = {true, true};
-    bool lifted_[2] = {false, false};     // in questo volo il sensore ha gia' visto il piede staccato
-    bool early_[2] = {false, false};      // in questo volo il piede ha toccato in anticipo
-    bool late_[2] = {false, false};       // il volo e' finito ma il piede non ha ancora toccato
-    double td_time_[2] = {-1e9, -1e9};    // istante dell'ultimo atterraggio reale
-    double late_t0_[2] = {0.0, 0.0};      // istante in cui e' cominciata l'attesa del suolo
-    Eigen::Vector3d late_p_[2] = {Eigen::Vector3d::Zero(), Eigen::Vector3d::Zero()};  // punto da cui scendere
-    int state_[2] = {0, 0};               // 0 a terra, 1 in volo, 2 anticipo, 3 in attesa (per i log)
-    // stato per piede: 0 = a terra, 1 = in volo, 2 = toccato in anticipo, 3 = in attesa del suolo
+  // rotazione del riferimento del piede k per un dato yaw del piano
+  Eigen::Matrix3d footRotation(int k, double yaw) const
+  {
+    const Eigen::AngleAxisd dz(yaw - yaw0_, Eigen::Vector3d::UnitZ());
+    return dz.toRotationMatrix() * rot0_[k];
+  }
 };
