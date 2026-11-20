@@ -91,6 +91,10 @@ private:
     const double T = params.T;
     const double w = std::sqrt(g / std::max(com_height, 0.2));
     const double ee = std::exp(-w * T);
+    const Eigen::Rotation2Dd Rw2h(-psi_);
+    const Eigen::Rotation2Dd Rh2w(psi_);
+    // lo spostamento "1" e' nelle direzioni del sistema ruotato, espresso nel mondo
+    const Eigen::Vector2d one_w = Rh2w * Eigen::Vector2d(1.0, 1.0);
 
     for (int e = 0; e < 2; ++e) {
       ax[e].zr.assign(N, 0.0);
@@ -105,17 +109,21 @@ private:
     for (int k = 0; k < N; ++k) {
       const double tm = t + (k + 0.5) * T;                 // a meta' dell'intervallo
       const GaitSeg & sg = sched.segmentAt(tm);
-      const Eigen::Vector2d z = nom.zmpOfSegment(sg, tm);
+      Eigen::Vector2d pos_h[2];
+      for (int f = 0; f < 2; ++f) {
+        pos_h[f] = Rw2h * Eigen::Vector2d(sg.pos[f].x(), sg.pos[f].y());
+      }
+      const Eigen::Vector2d z = Rw2h * nom.zmpOfSegment(sg, tm);
 
       // stessa cosa con i piedi traslati di 1 m: la differenza e' la sensibilita' allo spostamento
       GaitSeg sg1 = sg;
       for (int f = 0; f < 2; ++f) {
         if (sg.sh[f]) {
-          sg1.pos[f].x() += 1.0;
-          sg1.pos[f].y() += 1.0;
+          sg1.pos[f].x() += one_w.x();
+          sg1.pos[f].y() += one_w.y();
         }
       }
-      const Eigen::Vector2d z1 = nom.zmpOfSegment(sg1, tm);
+      const Eigen::Vector2d z1 = Rw2h * nom.zmpOfSegment(sg1, tm);
 
       for (int e = 0; e < 2; ++e) {
         ax[e].zr[k] = z[e];
@@ -134,7 +142,7 @@ private:
         int flo = 0, fhi = 0;
         for (int f = 0; f < 2; ++f) {
           if (f == sg.swing) {continue;}
-          const double base = sg.pos[f][e];
+          const double base = pos_h[f][e];
           if (base + lo_off < lo) {lo = base + lo_off; flo = f;}
           if (base + hi_off > hi) {hi = base + hi_off; fhi = f;}
         }
@@ -162,7 +170,12 @@ private:
     const double T = params.T;
     const double w = std::sqrt(g / std::max(com_height, 0.2));
     const double ch = std::cosh(w * T), sh = std::sinh(w * T);
-
+    {
+      const GaitSeg & sgh = sched.segmentAt(t + 0.5 * N * T);
+      psi_ = 0.5 * (sgh.yaw[0] + sgh.yaw[1]);
+    }
+    const Eigen::Rotation2Dd Rw2h(-psi_);   // mondo -> MPC
+    const Eigen::Rotation2Dd Rh2w(psi_);    // MPC -> mondo
     // 1. stato iniziale: riferimento precedente, corretto con la misura
     Eigen::Vector2d c0 = c_, v0 = v_;
     if (!have_sol_) {
@@ -174,6 +187,8 @@ private:
       c0 = c_ + a * (meas_c - c_);
       v0 = v_ + b * (meas_v - v_);
     }
+    c0 = Rw2h * c0;
+    v0 = Rw2h * v0;
 
     // 2. riferimenti sull'orizzonte
     Axis ax[2];
@@ -187,7 +202,7 @@ private:
     }
     if (!any) {can_adjust = false;}
 
-    const Eigen::Vector2d sft = sched.shift();
+    const Eigen::Vector2d sft = Rw2h * sched.shift();
     const double dmax = sched.params.max_shift;
     const auto t_start = std::chrono::steady_clock::now();
 
@@ -301,7 +316,7 @@ private:
 
     // 4. comando di spostamento allo scheduler
     if (params.adjust) {
-      shift_cmd_ = sft + d_sol;
+      shift_cmd_ = Rh2w * (sft + d_sol);
       sched.setShiftCommand(shift_cmd_);
     }
 
@@ -347,6 +362,11 @@ private:
       a_[e] = w * w * (c_[e] - z);
       zmp_[e] = z;
     }
+    const Eigen::Rotation2Dd Rh2w(psi_);
+    c_ = Rh2w * c_;
+    v_ = Rh2w * v_;
+    a_ = Rh2w * a_;
+    zmp_ = Rh2w * zmp_;
   }
 
   Eigen::Vector2d c_ = Eigen::Vector2d::Zero(), v_ = Eigen::Vector2d::Zero();
@@ -357,4 +377,5 @@ private:
   double ts_ = 0.0, t_last_ = -1e9, solve_ms_ = 0.0;
   bool have_sol_ = false;
   int fails_ = 0;
+  double psi_ = 0.0;   // angolo del sistema di riferimento del MPC [rad]
 };

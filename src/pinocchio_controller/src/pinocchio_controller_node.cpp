@@ -395,7 +395,7 @@ private:
 
       static double t_log = 0.0;
       if (t - t_log >= 0.1) {
-        t_log = t;
+        /*t_log = t;
         RCLCPP_INFO(get_logger(),
           "t=%.2f seg=%d state=%d,%d zmp=(%.3f,%.3f) com_ref=(%.3f,%.3f) com=(%.3f,%.3f) "
           "err=(%.3f,%.3f) shift=(%.3f,%.3f)",
@@ -407,7 +407,7 @@ private:
         const bool okL = Center_of_Pressure_Ankle(0, qp_.params.sole_d, lx, ly);
         const bool okR = Center_of_Pressure_Ankle(1, qp_.params.sole_d, rx, ry);
         /*RCLCPP_INFO(get_logger(), "cop L=(%.3f,%.3f)%d R=(%.3f,%.3f)%d", lx, ly, okL, rx, ry, okR);
-        */RCLCPP_INFO(get_logger(), "mpc=%d solve=%.2fms fail=%d",
+        RCLCPP_INFO(get_logger(), "mpc=%d solve=%.2fms fail=%d",
           static_cast<int>(walk_.use_mpc), walk_.mpc.lastSolveMs(), walk_.mpc.failures());
         auto rpy = [](const Eigen::Matrix3d & R) {
             return Eigen::Vector3d(std::atan2(R(2, 1), R(2, 2)), std::asin(-R(2, 0)), std::atan2(R(1, 0), R(0, 0)));
@@ -431,7 +431,7 @@ private:
         const Eigen::Matrix3d Rb2 = robot_.baseRotation();
         const double pelvis_roll = std::atan2(Rb2(2, 1), Rb2(2, 2));
         RCLCPP_INFO(get_logger(), "ankle roll L=%.2f R=%.2f pelvis roll=%.2f", q_ar_L, q_ar_R, pelvis_roll);
-              
+        */
       }
 
       /*RCLCPP_INFO_THROTTLE(get_logger(), *get_clock(), 500,
