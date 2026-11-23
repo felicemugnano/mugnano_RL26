@@ -31,7 +31,7 @@ struct QpParams
   double fz_cap = 600.0;             // [N] tetto di fz a carico pieno (rampa in doppio appoggio)
   // Piede nel frame della caviglia (ankle_roll_link). DA VERIFICARE sulla geometria del G1.
   double x_min = -0.04, x_max = 0.11;
-  double y_min = -0.02, y_max = 0.02;
+  double y_min = -0.025, y_max = 0.025;
   double sole_d = 0.035;             // altezza dell'origine del frame sopra la suola [m]
 
   int max_iter = 200;

@@ -32,8 +32,23 @@ struct DcmMpcParams
   double w_dshift = 1.0;      // variazione dello spostamento
   double sole_x_min = -0.03;  // suola utile rispetto alla caviglia [m]
   double sole_x_max = 0.09;
-  double sole_y = 0.02;       // semi-larghezza laterale
+  double sole_y = 0.025;       // semi-larghezza laterale
   bool adjust = true;         // se false i passi non si spostano
+  double foot_feedback = 1.0; // 0 = usa i piedi pianificati, 1 = usa i piedi misurati
+  double max_foot_corr = 0.05; // correzione massima della posizione di un piede [m]
+};
+
+struct DcmMpcDebug
+{
+  double psi = 0.0;
+  double z[2] = {0.0, 0.0};        // ZMP scelto (passo 0)
+  double zr[2] = {0.0, 0.0};       // ZMP di riferimento (passo 0)
+  double lo[2] = {0.0, 0.0};       // limiti della suola (passo 0)
+  double hi[2] = {0.0, 0.0};
+  double xi_err[2] = {0.0, 0.0};   // DCM misurato - DCM nominale
+  double d[2] = {0.0, 0.0};        // spostamento scelto
+  bool adjust = false;
+  double dfoot[2][2] = {{0.0, 0.0}, {0.0, 0.0}};  // correzione del piede f, asse e (sistema MPC)
 };
 
 class DcmMpc
@@ -52,6 +67,7 @@ public:
     have_sol_ = false;
     t_last_ = -1e9;
     shift_cmd_.setZero();
+    foot_valid_ = false;
   }
 
   const Eigen::Vector2d & com() const {return c_;}
@@ -61,6 +77,15 @@ public:
   const Eigen::Vector2d & shiftCommand() const {return shift_cmd_;}
   double lastSolveMs() const {return solve_ms_;}
   int failures() const {return fails_;}
+  const DcmMpcDebug & debug() const {return dbg_;}
+
+    // posizioni misurate delle caviglie (mondo), da chiamare prima di update()
+  void setFootMeasurement(const Eigen::Vector2d & pL, const Eigen::Vector2d & pR)
+  {
+    foot_meas_[0] = pL;
+    foot_meas_[1] = pR;
+    foot_valid_ = true;
+  }
 
   // sched deve essere gia' aggiornato a t; nom e' il pianificatore nominale (ZMP di riferimento)
   void update(
@@ -85,7 +110,9 @@ private:
     std::vector<double> xin;     // DCM nominale (N+1 valori)
   };
 
-    void buildReferences(double t, GaitScheduler & sched, const DcmHorizonPlanner & nom, Axis * ax) const
+    void buildReferences(
+    double t, GaitScheduler & sched, const DcmHorizonPlanner & nom, Axis * ax,
+    Eigen::Vector2d * dfoot) const
   {
     const int N = params.N;
     const double T = params.T;
@@ -105,10 +132,33 @@ private:
       ax[e].s_hi.assign(N, 0.0);
       ax[e].xin.assign(N + 1, 0.0);
     }
+    // correzione con la posizione misurata dei piedi che adesso sono a terra
+    const GaitSeg & cur = sched.current();
+    const double gf = std::min(std::max(params.foot_feedback, 0.0), 1.0);
+    Eigen::Vector2d cur_pos[2];
+    Eigen::Vector2d delta_w[2] = {Eigen::Vector2d::Zero(), Eigen::Vector2d::Zero()};
+    for (int f = 0; f < 2; ++f) {
+      cur_pos[f] = Eigen::Vector2d(cur.pos[f].x(), cur.pos[f].y());
+      if (foot_valid_ && f != cur.swing) {
+        Eigen::Vector2d d = foot_meas_[f] - cur_pos[f];
+        const double n = d.norm();
+        if (n > params.max_foot_corr) {d *= params.max_foot_corr / n;}
+        delta_w[f] = gf * d;
+      }
+    }
+    for (int f = 0; f < 2; ++f) {dfoot[f] = delta_w[f];}
 
     for (int k = 0; k < N; ++k) {
       const double tm = t + (k + 0.5) * T;                 // a meta' dell'intervallo
-      const GaitSeg & sg = sched.segmentAt(tm);
+      GaitSeg sg = sched.segmentAt(tm);
+      for (int f = 0; f < 2; ++f) {
+        if (f == sg.swing) {continue;}
+        const Eigen::Vector2d p(sg.pos[f].x(), sg.pos[f].y());
+        if ((p - cur_pos[f]).norm() < 1e-6) {
+          sg.pos[f].x() += delta_w[f].x();
+          sg.pos[f].y() += delta_w[f].y();
+        }
+      }
       Eigen::Vector2d pos_h[2];
       for (int f = 0; f < 2; ++f) {
         pos_h[f] = Rw2h * Eigen::Vector2d(sg.pos[f].x(), sg.pos[f].y());
@@ -192,7 +242,8 @@ private:
 
     // 2. riferimenti sull'orizzonte
     Axis ax[2];
-    buildReferences(t, sched, nom, ax);
+    Eigen::Vector2d dfoot_w[2];
+    buildReferences(t, sched, nom, ax, dfoot_w);
 
     // la correzione dei passi ha senso solo se nell'orizzonte c'e' un volo regolabile
     bool can_adjust = params.adjust;
@@ -310,7 +361,20 @@ private:
       }
       for (int k = 0; k < N; ++k) {sol_z_[e][k] = u[k];}
       d_sol[e] = u[N];
+      dbg_.z[e] = sol_z_[e][0];
+      dbg_.zr[e] = ax[e].zr[0];
+      dbg_.lo[e] = ax[e].lo[0];
+      dbg_.hi[e] = ax[e].hi[0];
+      dbg_.xi_err[e] = (c0[e] + v0[e] / w) - ax[e].xin[0];
+      dbg_.d[e] = u[N];
     }
+    for (int f = 0; f < 2; ++f) {
+      const Eigen::Vector2d dh = Rw2h * dfoot_w[f];
+      dbg_.dfoot[f][0] = dh.x();
+      dbg_.dfoot[f][1] = dh.y();
+    }
+    dbg_.psi = psi_;
+    dbg_.adjust = can_adjust;
     solve_ms_ = 1000.0 * std::chrono::duration<double>(
       std::chrono::steady_clock::now() - t_start).count();
 
@@ -378,4 +442,7 @@ private:
   bool have_sol_ = false;
   int fails_ = 0;
   double psi_ = 0.0;   // angolo del sistema di riferimento del MPC [rad]
+  DcmMpcDebug dbg_;
+  Eigen::Vector2d foot_meas_[2] = {Eigen::Vector2d::Zero(), Eigen::Vector2d::Zero()};
+  bool foot_valid_ = false;
 };

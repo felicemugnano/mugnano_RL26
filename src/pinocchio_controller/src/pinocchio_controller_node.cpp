@@ -34,24 +34,22 @@ public:
   {
     declare_parameter("cmd_interface", "effort");  // position, velocity, effort
     declare_parameter("Kp", 5.0);
-    declare_parameter("end_position_x", 0.0);
-    declare_parameter("end_position_y", 0.0);
-    declare_parameter("end_position_z", -0.1);
     get_parameter("cmd_interface", cmd_interface_);
     get_parameter("Kp", Kp_);
     declare_parameter("use_qp", true);
     declare_parameter("use_mpc", true);
     declare_parameter("mpc_adjust", true);
     declare_parameter("mpc_feedback", 1.0);
-    declare_parameter("mpc_feedback_vel", 0.0);
+    declare_parameter("mpc_feedback_vel", 1.0);
+    declare_parameter("mpc_foot_feedback", 1.0);
+    
 
     // --- camminata ---
     declare_parameter("walk", true);          // true = cammina dopo walk_delay secondi
     declare_parameter("walk_delay", 3.0);      // attesa in piedi prima di partire [s]
-    declare_parameter("n_steps", 40);
     declare_parameter("step_length", 0.25);    // [m]
     declare_parameter("step_height", 0.04 );    // [m]
-    declare_parameter("t_ss", 0.8);            // appoggio singolo [s]
+    declare_parameter("t_ss", 0.6);            // appoggio singolo [s]
     declare_parameter("t_ds", 0.6);            // doppio appoggio [s]
     declare_parameter("use_contact_sensor", true);
     
@@ -67,6 +65,7 @@ public:
     walk_.mpc.params.adjust = get_parameter("mpc_adjust").as_bool();
     walk_.mpc.params.feedback = get_parameter("mpc_feedback").as_double();
     walk_.mpc.params.feedback_vel = get_parameter("mpc_feedback_vel").as_double();
+    walk_.mpc.params.foot_feedback = get_parameter("mpc_foot_feedback").as_double();
     walk_.sched.params.width = 0.18;
     walk_.sched.params.max_step_y = 0.03;
 
@@ -395,7 +394,7 @@ private:
 
       static double t_log = 0.0;
       if (t - t_log >= 0.1) {
-        /*t_log = t;
+        t_log = t;
         RCLCPP_INFO(get_logger(),
           "t=%.2f seg=%d state=%d,%d zmp=(%.3f,%.3f) com_ref=(%.3f,%.3f) com=(%.3f,%.3f) "
           "err=(%.3f,%.3f) shift=(%.3f,%.3f)",
@@ -406,7 +405,7 @@ private:
         double lx = 0, ly = 0, rx = 0, ry = 0;
         const bool okL = Center_of_Pressure_Ankle(0, qp_.params.sole_d, lx, ly);
         const bool okR = Center_of_Pressure_Ankle(1, qp_.params.sole_d, rx, ry);
-        /*RCLCPP_INFO(get_logger(), "cop L=(%.3f,%.3f)%d R=(%.3f,%.3f)%d", lx, ly, okL, rx, ry, okR);
+        RCLCPP_INFO(get_logger(), "cop L=(%.3f,%.3f)%d R=(%.3f,%.3f)%d", lx, ly, okL, rx, ry, okR);
         RCLCPP_INFO(get_logger(), "mpc=%d solve=%.2fms fail=%d",
           static_cast<int>(walk_.use_mpc), walk_.mpc.lastSolveMs(), walk_.mpc.failures());
         auto rpy = [](const Eigen::Matrix3d & R) {
@@ -426,63 +425,29 @@ private:
           gs.pos[0].x(), gs.pos[0].y(), gs.pos[1].x(), gs.pos[1].y());
         RCLCPP_INFO(get_logger(), "fz meas L=%.0f R=%.0f", foot_force_[0].z(), foot_force_[1].z());
 
-        const double q_ar_L = q_joints_[name_to_idx_.at("left_ankle_roll_joint")];
-        const double q_ar_R = q_joints_[name_to_idx_.at("right_ankle_roll_joint")];
-        const Eigen::Matrix3d Rb2 = robot_.baseRotation();
-        const double pelvis_roll = std::atan2(Rb2(2, 1), Rb2(2, 2));
-        RCLCPP_INFO(get_logger(), "ankle roll L=%.2f R=%.2f pelvis roll=%.2f", q_ar_L, q_ar_R, pelvis_roll);
-        */
+
+
+        
+        const DcmMpcDebug & dbg = walk_.mpc.debug();
+        RCLCPP_INFO(get_logger(),
+          "mpcdbg psi=%.3f z=(%.3f,%.3f) zr=(%.3f,%.3f) lo=(%.3f,%.3f) hi=(%.3f,%.3f) "
+          "xierr=(%.3f,%.3f) d=(%.3f,%.3f) adj=%d",
+          dbg.psi, dbg.z[0], dbg.z[1], dbg.zr[0], dbg.zr[1], dbg.lo[0], dbg.lo[1],
+          dbg.hi[0], dbg.hi[1], dbg.xi_err[0], dbg.xi_err[1], dbg.d[0], dbg.d[1],
+          static_cast<int>(dbg.adjust));
+        RCLCPP_INFO(get_logger(), "dfoot L=(%.3f,%.3f) R=(%.3f,%.3f)",
+          dbg.dfoot[0][0], dbg.dfoot[0][1], dbg.dfoot[1][0], dbg.dfoot[1][1]);
       }
-
-      /*RCLCPP_INFO_THROTTLE(get_logger(), *get_clock(), 500,
-      "QUOTE caviglia sx=%.3f dx=%.3f | rif sx=%.3f dx=%.3f | base z=%.3f | CoM z=%.3f rif=%.3f",
-      robot_.framePlacement(feet_[0]).translation().z(),
-      robot_.framePlacement(feet_[1]).translation().z(),
-      foot_ref_[0].translation().z(), foot_ref_[1].translation().z(),
-      base_pos_.z(), robot_.comPos().z(), T.com_ref.z());*/
-
-      /*stampa ogni cambio di stato dei piedi
-      for (int k = 0; k < 2; ++k) {
-        const int st = walk_.footState(k);
-        if (st != prev_foot_state_[k]) {
-          static const char * names[4] = {"a terra", "in volo", "TOCCO IN ANTICIPO", "IN ATTESA DEL SUOLO"};
-          RCLCPP_INFO(get_logger(), "PIEDE %s: %s (fz=%.1f)",
-            k == 0 ? "sx" : "dx", names[st], foot_force_[k].z());
-          prev_foot_state_[k] = st;
-        }
-      }
-
-      if (ft_available_[0] && ft_available_[1]) {
-        RCLCPP_INFO_THROTTLE(get_logger(), *get_clock(), 50,
-          "FORZA sx=(%.1f %.1f %.1f) dx=(%.1f %.1f %.1f) | piano sx=%d dx=%d",
-          foot_force_[0].x(), foot_force_[0].y(), foot_force_[0].z(),
-          foot_force_[1].x(), foot_force_[1].y(), foot_force_[1].z(),
-          T.contact.empty() ? 1 : (int)T.contact[0], T.contact.empty() ? 1 : (int)T.contact[1]);
-      }*/
-
-      /*if (walk_.started()) {
-        RCLCPP_INFO_THROTTLE(get_logger(), *get_clock(), 500,
-          "passo %d%s | CoM ref=(%.3f %.3f) | contatti sx=%d dx=%d",
-          walk_.last().step, walk_.finished(t) ? " (finita)" : "",
-          T.com_ref.x(), T.com_ref.y(), (int)T.contact[0], (int)T.contact[1]);
-      }*/
 
       Eigen::VectorXd tau_pin, f;
       Eigen::VectorXd tau_ctrl = Eigen::VectorXd::Zero(nj_);   // DEVE essere dimensionato
 
       const auto tq0 = std::chrono::steady_clock::now();
       const bool ok = use_qp_ && qp_.solve(robot_, feet_, T, tau_pin, f);
-      /*const double qp_ms =
-      std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - tq0).count();
-      RCLCPP_INFO_THROTTLE(get_logger(), *get_clock(), 1000, "QP: %.2f ms", qp_ms);*/
 
       if (ok) {
         robot_.tauPinToControl(tau_pin, tau_ctrl);
         tau_last_ = tau_ctrl;
-        if (f.size() >= 12) {
-          RCLCPP_INFO_THROTTLE(get_logger(), *get_clock(), 1000,
-            "fz sinistro=%.1f destro=%.1f", f[2], f[8]);
-        }
       } else if (walk_.started()) {
         // in camminata il PD + gravita' su due piedi sarebbe sbagliato: tengo l'ultima coppia valida
         tau_ctrl = tau_last_;
@@ -494,27 +459,6 @@ private:
           robot_.staticTorques(feet_);
         RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 1000, "QP fallito: uso PD + gravita'");
       }
-
-      // debug a 0.777
-      /*if (walk_.started() && ok && f.size() >= 12) {
-        const Eigen::Matrix3d Rb = robot_.baseRotation();
-        const double pitch = std::asin(-Rb(2, 0)), roll = std::atan2(Rb(2, 1), Rb(2, 2));
-        const Eigen::Vector3d ce = robot_.comPos() - T.com_ref;
-        double cop[2][2] = {{0, 0}, {0, 0}};
-        for (int k = 0; k < 2; ++k) {
-          const double fz = foot_force_[k].z();
-          if (fz > 30.0) {cop[k][0] = -foot_torque_[k].y() / fz; cop[k][1] = foot_torque_[k].x() / fz;}
-        }
-        (get_logger(), *get_clock(), 50,
-          "DIAG passo=%d c=%d%d | errCoM=(%.3f %.3f %.3f) | roll=%.3f pitch=%.3f | "
-          "fz mis=(%.0f %.0f) qp=(%.0f %.0f) | CoP sx=(%.3f %.3f) dx=(%.3f %.3f) | cav z=(%.3f %.3f)",
-          walk_.last().step, (int)T.contact[0], (int)T.contact[1], ce.x(), ce.y(), ce.z(), roll, pitch,
-          foot_force_[0].z(), foot_force_[1].z(), f[2], f[8],
-          cop[0][0], cop[0][1], cop[1][0], cop[1][1],
-          robot_.framePlacement(feet_[0]).translation().z(),
-          robot_.framePlacement(feet_[1]).translation().z());
-      }*/
-
       tau_ctrl = tau_ctrl.cwiseMax(-robot_.effortLimits()).cwiseMin(robot_.effortLimits());
       for (int i = 0; i < nj_; ++i) {desired_commands_[i] = tau_ctrl[i];}
     }
@@ -571,6 +515,7 @@ private:
   const int N_CONFIRM_ = 3;                   // campioni consecutivi
   double cmd_stamp_ = -1e9, t_last_ = 0.0, cmd_timeout_ = 0.5;
   VelocityCommand cmd_;
+
 
   int nj_{0};
   bool joint_state_available_{false};

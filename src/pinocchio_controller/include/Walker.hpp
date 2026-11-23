@@ -97,6 +97,7 @@ public:
     dcm.update(t, sched);
 
     if (use_mpc) {
+      mpc.setFootMeasurement(robot.framePlacement(feet[0]).translation().head<2>(),robot.framePlacement(feet[1]).translation().head<2>());
       mpc.update(t, sched, dcm, meas_c_, meas_v_, meas_valid_);
       T.com_ref << mpc.com().x(), mpc.com().y(), com_z_;
       T.vcom_ref << mpc.vcom().x(), mpc.vcom().y(), 0.0;

@@ -29,6 +29,9 @@ struct GaitParams
   double v_eps = 0.02;        // sotto queste soglie il comando vale zero
   double w_eps = 0.05;
   bool first_swing_left = false;
+  double transfer_tol = 0.05; // il CoM deve stare entro questa distanza laterale dal piede d'appoggio prima dello stacco [m]
+  double hold_step = 0.02;    // di quanto si sposta in avanti la fine del doppio appoggio a ogni ciclo di attesa [s]
+  double max_hold = 0.5;      // attesa massima per il trasferimento del peso [s]
 };
 
 enum class SegKind {Stand, Shift, Swing, Land, Final};
@@ -67,6 +70,8 @@ public:
     const double n = shift_cmd_.norm();
     if (n > params.max_shift) {shift_cmd_ *= params.max_shift / n;}
   }
+  void setTransferOk(bool ok) {transfer_ok_ = ok;}
+  bool holding() const {return hold_t0_ >= 0.0;}
   const GaitSeg & segmentAt(double tt) const
   {
     if (tt < cur_.t1) {return cur_;}
@@ -102,6 +107,8 @@ public:
     have_t_ = false;
     shift_.setZero();
     shift_cmd_.setZero();
+    transfer_ok_ = true;
+    hold_t0_ = -1.0;
     rebuild(VelocityCommand());
   }
 
@@ -344,4 +351,6 @@ private:
   bool have_t_ = false;                                   // ho gia' un istante precedente per calcolare dt
   Eigen::Vector2d shift_ = Eigen::Vector2d::Zero();       // spostamento applicato adesso
   Eigen::Vector2d shift_cmd_ = Eigen::Vector2d::Zero();   // spostamento richiesto dall'MPC
+  bool transfer_ok_ = true;      // cancello sullo stacco: il CoM e' sopra il piede d'appoggio
+  double hold_t0_ = -1.0;        // istante in cui e' cominciata l'attesa (< 0 = non sta aspettando)
 };
