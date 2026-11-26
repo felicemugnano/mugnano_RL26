@@ -1,0 +1,98 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="sensor_gazebo">
+
+  <gazebo>
+
+    <plugin filename="ignition-gazebo-odometry-publisher-system" name="ignition::gazebo::systems::OdometryPublisher">
+      <odom_frame>odom</odom_frame>
+      <robot_base_frame>pelvis</robot_base_frame>
+      <odom_topic>/robot_position</odom_topic>
+      <odom_publish_frequency>200</odom_publish_frequency>
+      <dimensions>3</dimensions>
+    </plugin>
+
+    <plugin filename="ign_ros2_control-system" name="ign_ros2_control::IgnitionROS2ControlPlugin">
+      <parameters>$(find g1_description)/config/g1_controller.yaml</parameters>
+    </plugin>
+  </gazebo>
+
+
+  <gazebo reference="laser_frame">
+    <sensor name="laser_frame" type="gpu_lidar">
+         <!--<pose relative_to="laser_frame">0 0 0 0 0 0</pose>--> <!--TO LOOK-->
+          <topic>lidar</topic>
+          <update_rate>10</update_rate>
+          <lidar>
+              <scan>
+                  <horizontal>
+                      <samples>1800</samples>
+                      <resolution>1</resolution>
+                      <min_angle>-3.14</min_angle>
+                      <max_angle>3.14</max_angle>
+                  </horizontal>
+                  <!--<vertical>
+                      <samples>640</samples>
+                      <resolution>1</resolution>
+                      <min_angle>-1.61799</min_angle>
+                      <max_angle>1.661799</max_angle>
+                  </vertical>-->
+              </scan>
+              <range>
+                  <min>0.1</min>
+                  <max>10.0</max>
+                  <resolution>0.01</resolution>
+              </range>
+            </lidar>
+            <always_on>true</always_on>
+            <visualize>false</visualize>
+            <frame_id>laser_frame</frame_id> <!--TO LOOK-->
+            <ignition_frame_id>laser_frame</ignition_frame_id>
+        </sensor>
+    </gazebo>
+
+  <gazebo reference="d435_link">
+    <sensor name="camera" type="rgbd_camera">
+      <topic>face_camera</topic>
+      <update_rate>15</update_rate>
+      <always_on>true</always_on>
+      <visualize>false</visualize>
+      <ignition_frame_id>d435_link</ignition_frame_id>
+      <camera>
+        <horizontal_fov>1.518</horizontal_fov>
+        <image>
+          <width>424</width>
+          <height>240</height>
+        </image>
+        <clip>
+          <near>0.2</near>
+          <far>5.0</far>
+        </clip>
+      </camera>
+    </sensor>
+  </gazebo>
+
+
+  <xacro:macro name="ft_sensor" params="joint_name topic_name preserve:=false">
+    <gazebo reference="${joint_name}">
+      <xacro:if value="${preserve}">
+        <preserveFixedJoint>true</preserveFixedJoint>
+      </xacro:if>
+      <sensor name="${joint_name}_ft_sensor" type="force_torque">
+        <always_on>true</always_on>
+        <update_rate>500</update_rate>
+        <visualize>true</visualize>
+        <topic>${topic_name}</topic>
+        <force_torque>
+          <frame>child</frame>
+          <measure_direction>child_to_parent</measure_direction>
+        </force_torque>
+      </sensor>
+    </gazebo>
+  </xacro:macro>
+
+
+  <xacro:ft_sensor joint_name="left_ankle_roll_joint"  topic_name="left_foot_ft"/>
+  <xacro:ft_sensor joint_name="right_ankle_roll_joint" topic_name="right_foot_ft"/>
+  <!--<xacro:ft_sensor joint_name="left_hand_palm_joint"   topic_name="left_hand_ft"  preserve="true"/>
+  <xacro:ft_sensor joint_name="right_hand_palm_joint"  topic_name="right_hand_ft" preserve="true"/> --> 
+</robot>

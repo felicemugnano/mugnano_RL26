@@ -1,5 +1,25 @@
 <?xml version="1.0" ?>
-<sdf version="1.8">
+<sdf version="1.8" xmlns:xacro="http://ros.org/wiki/xacro">
+
+<xacro:macro name="wall" params="name x y yaw length height:=3 thickness:=0.2">
+  <link name="${name}">
+    <pose>${x} ${y} ${height/2} 0 0 ${yaw}</pose>
+    <visual name="visual">
+      <geometry><box><size>${length} ${thickness} ${height}</size></box></geometry>
+      <material>
+        <ambient>0.96 0.96 0.86 1</ambient>
+        <diffuse>0.96 0.96 0.86 1</diffuse>
+        <specular>0.1 0.1 0.1 1</specular>
+      </material>
+    </visual>
+    <collision name="collision">
+      <geometry><box><size>${length} ${thickness} ${height}</size></box></geometry>
+    </collision>
+  </link>
+</xacro:macro>
+
+
+
   <world name="workbench">
     <gravity>0 0 -9.81</gravity>
     
@@ -9,14 +29,18 @@
       <real_time_factor>1.0</real_time_factor>
     </physics>
     
-    <!-- Plugin obbligatori per far funzionare la simulazione -->
-    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
-    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
-    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
-    <plugin filename="gz-sim-contact-system" name="gz::sim::systems::Contact"/>
+
+    <!-- PLUGIN PER far funzionare la simulazione -->
+    <plugin filename="ignition-gazebo-physics-system" name="ignition::gazebo::systems::Physics"/>
+    <plugin filename="ignition-gazebo-user-commands-system" name="ignition::gazebo::systems::UserCommands"/>
+    <plugin filename="ignition-gazebo-scene-broadcaster-system" name="ignition::gazebo::systems::SceneBroadcaster"/>
+    <plugin filename="ignition-gazebo-contact-system" name="ignition::gazebo::systems::Contact"/>
 
     <!-- PLUGIN PER I SENSORI DI FORZA/COPPIA -->
-    <plugin filename="gz-sim-forcetorque-system" name="gz::sim::systems::ForceTorque"/>
+    <plugin filename="ignition-gazebo-forcetorque-system" name="ignition::gazebo::systems::ForceTorque"/>
+    <plugin filename="ignition-gazebo-sensors-system" name="ignition::gazebo::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
 
     <!-- Luce del sole -->
     <light type="directional" name="sun">
@@ -27,7 +51,7 @@
       <direction>-0.5 0.1 -0.9</direction>
     </light>
 
-    <!-- Terreno con attrito elevato per robot umanoidi -->
+    <!-- Terreno -->
     <model name="ground_plane">
       <static>true</static>
       <link name="link">
@@ -69,6 +93,24 @@
         </visual>
       </link>
     </model>
+    
+<model name="stanza_L">
+  <static>true</static>
+
+  <!-- perimetro -->
+  <xacro:wall name="wall_sud"    x="0"   y="-10" yaw="0"       length="20"/>
+  <xacro:wall name="wall_est"    x="10"  y="0"   yaw="${pi/2}" length="20"/>
+  <xacro:wall name="wall_ovest"  x="-10" y="0"   yaw="${pi/2}" length="20"/>
+  <xacro:wall name="wall_nord_1" x="-5"  y="10"  yaw="0"       length="10"/>
+  <xacro:wall name="wall_nord_2" x="5"   y="10"  yaw="0"       length="10"/>
+
+  <!-- pareti interne (porte da 2 m) -->
+  <xacro:wall name="wall_int_y0_ovest" x="-8" y="0" yaw="0"       length="4"/>
+  <xacro:wall name="wall_int_y0_est"   x="-2" y="0" yaw="0"       length="4"/>
+  <xacro:wall name="wall_int_x0_sud"   x="0"  y="2" yaw="${pi/2}" length="4"/>
+  <xacro:wall name="wall_int_x0_nord"  x="0"  y="8" yaw="${pi/2}" length="4"/>
+  <xacro:wall name="obstacle_in_room"  x="3"  y="-5" yaw="0"      length="4" height="2" thickness="4"/>
+</model>
 
   </world>
 </sdf>

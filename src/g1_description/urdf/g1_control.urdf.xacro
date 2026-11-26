@@ -3,9 +3,9 @@
 
   <!-- Modalita' di controllo: position | velocity | effort
        Una sola command_interface per giunto (ign_ros2_control da' priorita' a velocity > position > effort). -->
-  <xacro:arg name="command_interface" default="position"/>
-
-  <xacro:include filename="$(find g1_description)/urdf/g1_29dof.urdf"/>
+<xacro:arg name="command_interface" default="position"/>
+<xacro:include filename="$(find g1_description)/urdf/g1_29dof.urdf"/>
+<xacro:include filename="$(find g1_description)/urdf/sensor_gazebo.urdf.xacro"/>
 
 <xacro:macro name="g1_joint" params="name">
   <!-- Valore di default per tutti gli altri giunti -->
@@ -61,6 +61,14 @@
   </joint>
 </xacro:macro>
 
+<xacro:macro name="cylinder_inertia" params="m r h">
+    <inertia ixx="${m*(3*r*r+h*h)/12}" ixy="0" ixz="0"
+             iyy="${m*(3*r*r+h*h)/12}" iyz="0"
+             izz="${(m*r*r)/2}" />
+</xacro:macro>
+
+<xacro:property name="M_PI_2" value="1.570796327" />
+
 
 
   <ros2_control name="G1IgnitionSystem" type="system">
@@ -101,30 +109,7 @@
 
 
 
-<xacro:macro name="ft_sensor" params="joint_name topic_name preserve:=false">
-  <gazebo reference="${joint_name}">
-    <xacro:if value="${preserve}">
-      <preserveFixedJoint>true</preserveFixedJoint>
-    </xacro:if>
-    <sensor name="${joint_name}_ft_sensor" type="force_torque">
-      <always_on>true</always_on>
-      <update_rate>500</update_rate>
-      <visualize>true</visualize>
-      <topic>${topic_name}</topic>
-      <force_torque>
-        <frame>child</frame>
-        <measure_direction>child_to_parent</measure_direction>
-      </force_torque>
-    </sensor>
-  </gazebo>
-</xacro:macro>
-
-
-<xacro:ft_sensor joint_name="left_ankle_roll_joint"  topic_name="left_foot_ft"/>
-<xacro:ft_sensor joint_name="right_ankle_roll_joint" topic_name="right_foot_ft"/>
-<!--<xacro:ft_sensor joint_name="left_hand_palm_joint"   topic_name="left_hand_ft"  preserve="true"/>
-<xacro:ft_sensor joint_name="right_hand_palm_joint"  topic_name="right_hand_ft" preserve="true"/>  -->
-
+<!-- adding of a link for foot-->
 <xacro:macro name="sole_frame" params="side">
   <link name="${side}_sole_link"/>
   <joint name="${side}_sole_joint" type="fixed">
@@ -137,19 +122,33 @@
 <xacro:sole_frame side="right"/>
 
 
-  <gazebo>
 
-    <plugin filename="ignition-gazebo-odometry-publisher-system" name="ignition::gazebo::systems::OdometryPublisher">
-      <odom_frame>odom</odom_frame>
-      <robot_base_frame>pelvis</robot_base_frame>
-      <odom_topic>/robot_position</odom_topic>
-      <odom_publish_frequency>200</odom_publish_frequency>
-      <dimensions>3</dimensions>
-    </plugin>
+<!-- adding of a joint and link for lidar-->
 
-    <plugin filename="ign_ros2_control-system" name="ign_ros2_control::IgnitionROS2ControlPlugin">
-      <parameters>$(find g1_description)/config/g1_controller.yaml</parameters>
-    </plugin>
-  </gazebo>
+<link name="laser_frame">
+      <inertial>
+        <origin xyz="0 0 0" />
+        <mass value="0.1" />
+        <xacro:cylinder_inertia m="0.1" r="0.037" h="0.04" />
+      </inertial>
+      <visual>
+        <origin rpy="0 0 ${-M_PI_2}" xyz="0.0 0.0 -0.031" />
+        <geometry>
+          <mesh filename="file://$(find g1_description)/meshes/lidar.stl" scale="0.001 0.001 0.001" />
+        </geometry>
+        <material name="White" />
+      </visual>
+      <collision>
+        <origin xyz="0.0 0.0 0" rpy="0 0 0" />
+        <geometry>
+          <cylinder length="0.04" radius="0.037" />
+        </geometry>
+      </collision>
+</link>
 
+<joint name="laser_joint" type="fixed">
+      <parent link="mid360_link" />
+      <child link="laser_frame" />
+      <origin rpy="0 0 0" xyz="0.0 0.0 0.08" />
+</joint>
 </robot>

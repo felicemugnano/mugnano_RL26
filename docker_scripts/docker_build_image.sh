@@ -10,6 +10,6 @@ else
 		echo "Usage: $0 [IMAGE_NAME]"
 		#exit 0
 	else
-		docker build -t $1 --build-arg USER_ID=$(id -u) --build-arg GROUP_ID=$(id -g) .
+		docker build --no-cache -t $1 --build-arg USER_ID=$(id -u) --build-arg GROUP_ID=$(id -g)  .
 	fi 
 fi 

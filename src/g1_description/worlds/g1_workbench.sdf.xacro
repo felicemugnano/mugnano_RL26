@@ -1,0 +1,137 @@
+<?xml version="1.0" ?>
+<sdf version="1.8" xmlns:xacro="http://ros.org/wiki/xacro">
+
+<xacro:macro name="wall" params="name x y yaw length height:=3 thickness:=0.2">
+  <link name="${name}">
+    <pose>${x} ${y} ${height/2} 0 0 ${yaw}</pose>
+    <visual name="visual">
+      <geometry><box><size>${length} ${thickness} ${height}</size></box></geometry>
+      <material>
+        <ambient>0.96 0.96 0.86 1</ambient>
+        <diffuse>0.96 0.96 0.86 1</diffuse>
+        <specular>0.1 0.1 0.1 1</specular>
+      </material>
+    </visual>
+    <collision name="collision">
+      <geometry><box><size>${length} ${thickness} ${height}</size></box></geometry>
+    </collision>
+  </link>
+</xacro:macro>
+
+  <world name="workbench">
+    <gravity>0 0 -9.81</gravity>
+    
+    <!-- Fisica base -->
+    <physics name="1ms" type="ode">
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+    </physics>
+    
+    <!-- Plugin obbligatori per far funzionare la simulazione -->
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+    <plugin filename="gz-sim-contact-system" name="gz::sim::systems::Contact"/>
+
+    <!-- PLUGIN PER I SENSORI DI FORZA/COPPIA -->
+    <plugin filename="gz-sim-forcetorque-system" name="gz::sim::systems::ForceTorque"/>
+	<plugin filename="ignition-gazebo-sensors-system" name="ignition::gazebo::systems::Sensors">
+  		<render_engine>ogre2</render_engine>
+	</plugin>
+
+    <!-- Luce del sole -->
+    <light type="directional" name="sun">
+      <cast_shadows>false</cast_shadows>
+      <pose>0 0 10 0 0 0</pose>
+      <diffuse>0.8 0.8 0.8 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+      <direction>-0.5 0.1 -0.9</direction>
+    </light>
+
+    <!-- Terreno -->
+    <model name="ground_plane">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <plane>
+              <normal>0 0 1</normal>
+              <size>100 100</size>
+            </plane>
+          </geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>1.0</mu>
+                <mu2>1.0</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>1000000.0</kp>
+                <kd>100.0</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <plane>
+              <normal>0 0 1</normal>
+              <size>100 100</size>
+            </plane>
+          </geometry>
+          <material>
+            <ambient>0.8 0.8 0.8 1</ambient>
+            <diffuse>0.8 0.8 0.8 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    
+<model name="stanza_L">
+  <static>true</static>
+
+  <!-- perimetro -->
+  <xacro:wall name="wall_sud"    x="0"   y="-10" yaw="0"       length="20"/>
+  <xacro:wall name="wall_est"    x="10"  y="0"   yaw="${pi/2}" length="20"/>
+  <xacro:wall name="wall_ovest"  x="-10" y="0"   yaw="${pi/2}" length="20"/>
+  <xacro:wall name="wall_nord_1" x="-5"  y="10"  yaw="0"       length="10"/>
+  <xacro:wall name="wall_nord_2" x="5"   y="10"  yaw="0"       length="10"/>
+
+  <!-- pareti interne (porte da 2 m) -->
+  <xacro:wall name="wall_int_y0_ovest" x="-8" y="0" yaw="0"       length="4"/>
+  <xacro:wall name="wall_int_y0_est"   x="-2" y="0" yaw="0"       length="4"/>
+  <xacro:wall name="wall_int_x0_sud"   x="0"  y="2" yaw="${pi/2}" length="4"/>
+  <xacro:wall name="wall_int_x0_nord"  x="0"  y="8" yaw="${pi/2}" length="4"/>
+  <xacro:wall name="obstacle_in_room_1"  x="3"  y="-5" yaw="0"      length="4" height="3" thickness="4"/>
+  <xacro:wall name="obstacle_in_room_2"  x="6"  y="5" yaw="0"       length="4" height="3" thickness="2"/>
+  <xacro:wall name="obstacle_in_room_3"  x="-9" y="5" yaw="${pi/2}" length="4" height="0.6" thickness="2"/>
+</model>
+
+<!-- Scatola 0.1 m, dinamica, appoggiata sul tavolo -->
+<model name="scatola">
+  <pose>-8.5 5 0.75 0 0 0</pose>   <!-- 0.75 (piano) + 0.05 (metà scatola) + 1 mm -->
+  <link name="link">
+    <inertial>
+      <mass>0.5</mass>
+      <inertia>
+        <ixx>0.0075</ixx><iyy>0.0075</iyy><izz>0.0075</izz>
+        <ixy>0</ixy><ixz>0</ixz><iyz>0</iyz>
+      </inertia>
+    </inertial>
+    <visual name="visual">
+      <geometry><box><size>0.3 0.3 0.3</size></box></geometry>
+    </visual>
+    <collision name="collision">
+      <geometry><box><size>0.3 0.3 0.3</size></box></geometry>
+    </collision>
+  </link>
+</model>
+
+
+  </world>
+</sdf>
+

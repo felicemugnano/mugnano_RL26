@@ -58,7 +58,7 @@ RUN apt-get install -y ros-humble-xacro \
     ros-humble-tf2-tools \
     ros-humble-turtlesim \
     ros-humble-plotjuggler-ros \
-    ros-humble-urdf-tutorial \ 
+    ros-humble-urdf-tutorial \
     ros-humble-ros-ign-bridge \
     ros-humble-ros-gz \
     ros-humble-controller-manager \
@@ -70,7 +70,16 @@ RUN apt-get install -y ros-humble-xacro \
     ros-humble-usb-cam\
     ros-humble-cv-bridge\
     ros-humble-pinocchio\
-    ros-humble-proxsuite
+    ros-humble-proxsuite\
+    ros-humble-slam-toolbox \
+    ros-humble-nav2-bringup \
+    ros-humble-nav2-amcl \
+    ros-humble-nav2-map-server \
+    ros-humble-nav2-costmap-2d \
+    ros-humble-map-msgs \
+    ros-humble-realsense2-description \
+    ros-humble-joy 
+
 USER user
 
 #Clean image
