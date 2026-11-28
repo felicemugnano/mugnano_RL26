@@ -27,17 +27,17 @@
       <real_time_factor>1.0</real_time_factor>
     </physics>
     
-    <!-- Plugin obbligatori per far funzionare la simulazione -->
-    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
-    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
-    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
-    <plugin filename="gz-sim-contact-system" name="gz::sim::systems::Contact"/>
+    <!-- PLUGIN PER far funzionare la simulazione -->
+    <plugin filename="ignition-gazebo-physics-system" name="ignition::gazebo::systems::Physics"/>
+    <plugin filename="ignition-gazebo-user-commands-system" name="ignition::gazebo::systems::UserCommands"/>
+    <plugin filename="ignition-gazebo-scene-broadcaster-system" name="ignition::gazebo::systems::SceneBroadcaster"/>
+    <plugin filename="ignition-gazebo-contact-system" name="ignition::gazebo::systems::Contact"/>
 
     <!-- PLUGIN PER I SENSORI DI FORZA/COPPIA -->
-    <plugin filename="gz-sim-forcetorque-system" name="gz::sim::systems::ForceTorque"/>
-	<plugin filename="ignition-gazebo-sensors-system" name="ignition::gazebo::systems::Sensors">
+    <plugin filename="ignition-gazebo-forcetorque-system" name="ignition::gazebo::systems::ForceTorque"/>
+    <plugin filename="ignition-gazebo-sensors-system" name="ignition::gazebo::systems::Sensors">
   		<render_engine>ogre2</render_engine>
-	</plugin>
+	  </plugin>
 
     <!-- Luce del sole -->
     <light type="directional" name="sun">
@@ -112,9 +112,9 @@
 </model>
 
 <!-- Scatola 0.1 m, dinamica, appoggiata sul tavolo -->
-<model name="scatola">
+<model name="modello_scatola">
   <pose>-8.5 5 0.75 0 0 0</pose>   <!-- 0.75 (piano) + 0.05 (metà scatola) + 1 mm -->
-  <link name="link">
+  <link name="scatola">
     <inertial>
       <mass>0.5</mass>
       <inertia>
