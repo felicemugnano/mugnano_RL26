@@ -298,6 +298,37 @@ IKResult RobotModel::inverseKinematics(
   return res;
 }
 
+bool RobotModel::setPayload(const std::string & frame, const pinocchio::SE3 & fMp, double mass, const Eigen::Vector3d & size)
+{
+  if (has_payload_) {
+    clearPayload();
+  }
+  if (!model_.existFrame(frame)) {
+    return false;
+  }
+  const pinocchio::FrameIndex fid = model_.getFrameId(frame);
+  const pinocchio::JointIndex jid = model_.frames[fid].parentJoint;   // Pinocchio 2: .parent
+  const pinocchio::SE3 jMp = model_.frames[fid].placement * fMp;      // scatola nel frame del giunto
+  const pinocchio::Inertia Ip =
+  pinocchio::Inertia::FromBox(mass, size.x(), size.y(), size.z());
+
+  saved_inertia_ = model_.inertias[jid];
+  model_.inertias[jid] += jMp.act(Ip);
+  mass_ = pinocchio::computeTotalMass(model_);
+  payload_joint_ = jid;
+  has_payload_ = true;
+  return true;
+}
+
+void RobotModel::clearPayload()
+{
+  if (has_payload_) {
+    model_.inertias[payload_joint_] = saved_inertia_;
+    mass_ = pinocchio::computeTotalMass(model_);
+    has_payload_ = false;
+  }
+}
+
 
 
 }  // namespace pinocchio_controller

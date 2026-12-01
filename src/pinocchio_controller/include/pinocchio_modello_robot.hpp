@@ -108,6 +108,9 @@ public:
   Eigen::Vector3d com();
   Eigen::VectorXd staticTorques(const std::vector<pinocchio::FrameIndex> & cf);
 
+  bool setPayload(const std::string & frame, const pinocchio::SE3 & fMp, double mass, const Eigen::Vector3d & size);
+  void clearPayload();
+
 private:
   pinocchio::Model model_;
   pinocchio::Data data_;
@@ -124,5 +127,8 @@ private:
   std::vector<int> ik_v_idx_, ik_q_idx_;
   std::vector<pinocchio::FrameIndex> frame_ids_;  // id dei frame, nell'ordine di frame_names
   double mass_{0.0};
+  bool has_payload_{false};
+  pinocchio::JointIndex payload_joint_{0};
+  pinocchio::Inertia saved_inertia_;
 };
 } // namespace pinocchio_controller

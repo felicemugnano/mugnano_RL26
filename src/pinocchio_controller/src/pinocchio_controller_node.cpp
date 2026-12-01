@@ -116,6 +116,18 @@ public:
     }
     RCLCPP_INFO(get_logger(), "Modello Pinocchio del G1 caricato da robot_description");
 
+
+    // Testing delle funzioni SetPayload e clearPayload
+    const double m0 = robot_.mass();      // o il nome del tuo getter
+    const pinocchio::SE3 fMp(Eigen::Matrix3d::Identity(), Eigen::Vector3d(0.15, 0.0, 0.0));
+    const bool ok = robot_.setPayload("right_rubber_hand", fMp, 0.5, Eigen::Vector3d(0.3, 0.3, 0.3));
+    const double m1 = robot_.mass();
+    robot_.clearPayload();
+    const double m2 = robot_.mass();
+    RCLCPP_INFO(get_logger(), "payload ok=%d  m0=%.3f  m1=%.3f  m2=%.3f", ok, m0, m1, m2);
+    
+    
+
     // Braccio destro per l'IK
     if (!robot_.setIKJoints({
         "right_shoulder_pitch_joint", "right_shoulder_roll_joint", "right_shoulder_yaw_joint",
@@ -393,7 +405,7 @@ private:
       walk_.update(t, robot_, feet_, foot_ref_, T, sensed);
 
       static double t_log = 0.0;
-      if (t - t_log >= 0.1) {
+      /*if (t - t_log >= 0.1) {
         t_log = t;
         RCLCPP_INFO(get_logger(),
           "t=%.2f seg=%d state=%d,%d zmp=(%.3f,%.3f) com_ref=(%.3f,%.3f) com=(%.3f,%.3f) "
@@ -426,7 +438,6 @@ private:
         RCLCPP_INFO(get_logger(), "fz meas L=%.0f R=%.0f", foot_force_[0].z(), foot_force_[1].z());
 
 
-
         
         const DcmMpcDebug & dbg = walk_.mpc.debug();
         RCLCPP_INFO(get_logger(),
@@ -437,13 +448,13 @@ private:
           static_cast<int>(dbg.adjust));
         RCLCPP_INFO(get_logger(), "dfoot L=(%.3f,%.3f) R=(%.3f,%.3f)",
           dbg.dfoot[0][0], dbg.dfoot[0][1], dbg.dfoot[1][0], dbg.dfoot[1][1]);
-      }
+      }*/
 
       Eigen::VectorXd tau_pin, f;
       Eigen::VectorXd tau_ctrl = Eigen::VectorXd::Zero(nj_);   // DEVE essere dimensionato
 
       const auto tq0 = std::chrono::steady_clock::now();
-      const bool ok = use_qp_ && qp_.solve(robot_, feet_, T, tau_pin, f);
+      const bool ok = use_qp_ && qp_.solve(robot_, feet_, {}, T, tau_pin, f);
 
       if (ok) {
         robot_.tauPinToControl(tau_pin, tau_ctrl);

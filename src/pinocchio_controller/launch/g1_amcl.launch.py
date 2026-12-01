@@ -20,7 +20,7 @@ def generate_launch_description():
 
     map_file_arg = DeclareLaunchArgument(
         "map_file",
-        default_value=PathJoinSubstitution([FindPackageShare("pinocchio_controller"), "maps", "g1_room.yaml"]),
+        default_value=PathJoinSubstitution([FindPackageShare("pinocchio_controller"), "maps", "g1_room_lidar_basso.yaml"]),
         description="Full path to the yaml map file",
     )
 

@@ -8,6 +8,7 @@
 bool MyQp::solve(
   pinocchio_controller::RobotModel & robot,
   const std::vector<pinocchio::FrameIndex> & feet,
+  const std::vector<pinocchio::FrameIndex> & hands,
   const QpTargets & T,
   Eigen::VectorXd & tau_output,
   Eigen::VectorXd & forza_out)
@@ -19,7 +20,9 @@ bool MyQp::solve(
   const int nv = robot.nv();
   const int na = nv - 6;
   const int nfeet = static_cast<int>(feet.size());
+  const int nhands = static_cast<int>(hands.size());
 
+  //check sulla dimensione dei piedi
   if (static_cast<int>(T.foot_ref.size()) != nfeet || T.ddq_posture.size() != na ||
     T.tau_min.size() != na || T.tau_max.size() != na ||
     (!T.contact.empty() && static_cast<int>(T.contact.size()) != nfeet) ||
@@ -28,6 +31,19 @@ bool MyQp::solve(
   {
     std::cerr << "MyQp: dimensioni dei target non coerenti\n";
     return false;
+  }
+
+  //check sulla dimensione delle mani(solo se è attico il task)
+  bool hands_on = false;
+  if (nhands > 0) {
+    if (static_cast<int>(T.hand_ref.size()) == nhands &&
+      static_cast<int>(T.hand_active.size()) == nhands)
+    {
+      hands_on = true;
+    } else if (!T.hand_ref.empty() || !T.hand_active.empty()) {
+      std::cerr << "MyQp: dimensioni dei target delle mani non coerenti\n";
+      return false;
+    }
   }
 
   // --- piedi a terra (ci) e piedi in volo (si) ---
@@ -58,6 +74,25 @@ bool MyQp::solve(
   }
   for (int k = 0; k < nfeet; ++k) {       // dopo i jacobiani: frameJdotV sovrascrive data_.a
     Jdvf[k] = robot.frameJdotV(feet[k]);
+  }
+
+
+  // --- Jacobiani e Jdot*v mani (LOCAL_WORLD_ALIGNED) ---
+
+  std::vector<Eigen::MatrixXd> Jh(nhands);
+  std::vector<Eigen::Matrix<double, 6, 1>> Jdvh(nhands);
+  
+  if (hands_on) {
+    for (int k = 0; k < nhands; ++k) {
+      robot.frameJacobian(hands[k], J);
+      Jh[k] = J;
+    }
+  }
+
+  if (hands_on) {
+    for (int k = 0; k < nhands; ++k) {
+      Jdvh[k] = robot.frameJdotV(hands[k]);
+    }
   }
 
   // errore di posa di un piede rispetto al riferimento
