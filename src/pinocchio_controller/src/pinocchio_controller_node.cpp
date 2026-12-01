@@ -17,6 +17,7 @@
 #include "pinocchio_modello_robot.hpp"
 #include "MyQp.hpp"
 #include "Walker.hpp"
+#include "HandTrajectory.hpp"
 #include "g1_msgs_for_walk/msg/footstep.hpp"
 #include "g1_msgs_for_walk/msg/footstep_array.hpp"
 #include "g1_msgs_for_walk/srv/plan_footsteps.hpp"
@@ -92,7 +93,7 @@ public:
       "right_wrist_yaw_joint"};
 
     const std::vector<std::string> frame_names = {
-      "left_ankle_roll_link", "right_ankle_roll_link", "left_wrist_yaw_link", "right_wrist_yaw_link"};
+      "left_ankle_roll_link", "right_ankle_roll_link", "left_wrist_yaw_link", "right_wrist_yaw_link","left_rubber_hand", "right_rubber_hand"};
 
     // robot_description: nodo ausiliario separato, cosi' non serve shared_ptr(this)
     auto helper = std::make_shared<rclcpp::Node>("pinocchio_param_helper");
@@ -116,15 +117,20 @@ public:
     }
     RCLCPP_INFO(get_logger(), "Modello Pinocchio del G1 caricato da robot_description");
 
+    nj_ = robot_.nActuated();  // 29
+    for (size_t i = 0; i < joint_names_.size(); ++i) {
+      name_to_idx_[joint_names_[i]] = i;
+    }
 
-    // Testing delle funzioni SetPayload e clearPayload
+
+    /* Testing delle funzioni SetPayload e clearPayload
     const double m0 = robot_.mass();      // o il nome del tuo getter
     const pinocchio::SE3 fMp(Eigen::Matrix3d::Identity(), Eigen::Vector3d(0.15, 0.0, 0.0));
     const bool ok = robot_.setPayload("right_rubber_hand", fMp, 0.5, Eigen::Vector3d(0.3, 0.3, 0.3));
     const double m1 = robot_.mass();
     robot_.clearPayload();
     const double m2 = robot_.mass();
-    RCLCPP_INFO(get_logger(), "payload ok=%d  m0=%.3f  m1=%.3f  m2=%.3f", ok, m0, m1, m2);
+    RCLCPP_INFO(get_logger(), "payload ok=%d  m0=%.3f  m1=%.3f  m2=%.3f", ok, m0, m1, m2);*/
     
     
 
@@ -137,15 +143,40 @@ public:
       throw std::runtime_error("setIKJoints failed");
     }
     right_hand_id_ = robot_.frameId("right_wrist_yaw_link");
+    const std::vector<std::string> right_arm = {
+      "right_shoulder_pitch_joint", "right_shoulder_roll_joint", "right_shoulder_yaw_joint",
+      "right_elbow_joint", "right_wrist_roll_joint", "right_wrist_pitch_joint",
+      "right_wrist_yaw_joint"};
+    const std::vector<std::string> left_arm = {
+      "left_shoulder_pitch_joint", "left_shoulder_roll_joint", "left_shoulder_yaw_joint",
+      "left_elbow_joint", "left_wrist_roll_joint", "left_wrist_pitch_joint",
+      "left_wrist_yaw_joint"};
+
+
     
 
+    feet_ = {robot_.frameId("left_ankle_roll_link"), robot_.frameId("right_ankle_roll_link")};
+    hands_ = {robot_.frameId("left_rubber_hand"), robot_.frameId("right_rubber_hand")};
 
-    nj_ = robot_.nActuated();  // 29
-    for (size_t i = 0; i < joint_names_.size(); ++i) {
-      name_to_idx_[joint_names_[i]] = i;
+    
+    for (const auto & name : right_arm) {
+      const auto it = std::find(joint_names_.begin(), joint_names_.end(), name);
+      if (it != joint_names_.end()) {
+        const size_t i = static_cast<size_t>(std::distance(joint_names_.begin(), it));
+        right_arm_idx_.push_back(robot_.ctrlToV()[i] - 6);
+        arm_ctrl_idx_.push_back(static_cast<int>(i));
+      }
     }
 
-     feet_ = {robot_.frameId("left_ankle_roll_link"), robot_.frameId("right_ankle_roll_link")};
+    for (const auto & name : left_arm) {
+      const auto it = std::find(joint_names_.begin(), joint_names_.end(), name);
+      if (it != joint_names_.end()) {
+        const size_t i = static_cast<size_t>(std::distance(joint_names_.begin(), it));
+        left_arm_idx_.push_back(robot_.ctrlToV()[i] - 6);
+        arm_ctrl_idx_.push_back(static_cast<int>(i));
+      }
+    }
+
 
     tau_lim_pin_ = Eigen::VectorXd::Zero(nj_);
     for (int i = 0; i < nj_; ++i) {
@@ -317,6 +348,23 @@ private:
   void updateStamp(double s) {if (s > stamp_) {stamp_ = s;}}
   double timeNow() {return (stamp_ > 0.0) ? stamp_ : now().seconds();}
 
+    // avvia un movimento della mano destra dalla posa ATTUALE a 'to'
+  void startHandMove(int k, const pinocchio::SE3 & to_p, double duration, double t_now, const pinocchio::SE3 & oMp)
+  {
+    hand_from_[k] = oMp.inverse() * robot_.framePlacement(hands_[k]);
+    hand_to_[k] = to_p;
+    hand_t0_[k] = t_now;
+    hand_T_[k] = duration;
+    hand_move_active_[k] = true;
+  }
+
+  static pinocchio::SE3 planFrame(const QpTargets & T)
+  {
+    const double yaw = std::atan2(T.R_base_ref(1, 0), T.R_base_ref(0, 0));
+    return pinocchio::SE3(
+      Eigen::AngleAxisd(yaw, Eigen::Vector3d::UnitZ()).toRotationMatrix(), T.com_ref);
+  }
+
 
     void control_loop()
   {
@@ -345,13 +393,13 @@ private:
     const double t = timeNow() - t0_s_;
     const double s = std::min(t / 3.0, 1.0);
 
-    // --- IK del braccio destro ---
+    /* --- IK del braccio destro ---
     Eigen::Vector3d target_position = init_hand_pose_.translation();
     //target_position.z() += s * 0.2;
     //target_position.x() += s * 0.2;
     //target_position.y() += s * -0.1;
     const pinocchio::SE3 target(init_hand_pose_.rotation(), target_position);
-    const auto res = robot_.inverseKinematics(right_hand_id_, target, q_cmd_);
+    const auto res = robot_.inverseKinematics(right_hand_id_, target, q_cmd_)*/
     /*RCLCPP_INFO_THROTTLE(get_logger(), *get_clock(), 1000, "IK: converged=%d err=%.4f it=%d",
       res.converged, res.error_norm, res.iterations);*/
 
@@ -360,10 +408,6 @@ private:
     } else if (cmd_interface_ == "velocity") {
       std::fill(desired_commands_.begin(), desired_commands_.end(), 0.0);
     } else {
-      /*RCLCPP_INFO_ONCE(get_logger(), "nj=%d q_cmd=%ld q=%ld dq=%ld lim=%ld ctrl=%zu",
-      nj_, (long)q_cmd_.size(), (long)q_joints_.size(), (long)dq_joints_.size(),
-      (long)tau_lim_pin_.size(), robot_.ctrlToV().size());*/
-      // postura: accelerazioni desiderate (ordine Pinocchio)
       QpTargets T;
       T.ddq_posture = Eigen::VectorXd::Zero(nj_);
       for (int i = 0; i < nj_; ++i) {
@@ -404,6 +448,81 @@ private:
       }
       walk_.update(t, robot_, feet_, foot_ref_, T, sensed);
 
+
+      const pinocchio::SE3 oMp = planFrame(T);
+
+      // --- TEST: avvio il movimento di entrambe le mani una volta sola ---
+      if (!arms_locked_ && !hand_move_active_[0] && !hand_move_active_[1] && t > 5.0) {
+        const pinocchio::SE3 pMo = oMp.inverse();
+        pinocchio::SE3 goal_l = pMo * robot_.framePlacement(hands_[0]);
+        pinocchio::SE3 goal_r = pMo * robot_.framePlacement(hands_[1]);
+        goal_l.translation().x() += 0.1;
+        goal_l.translation().z() += 0.1;
+        goal_r.translation().x() += 0.1;
+        goal_r.translation().z() += 0.1;
+        startHandMove(0, goal_l, 3.0, t, oMp);
+        startHandMove(1, goal_r, 3.0, t, oMp);
+      }
+
+      // movimento finito: blocco le braccia negli angoli attuali e spengo il task cartesiano
+      if (!arms_locked_ && hand_move_active_[0] && hand_move_active_[1] &&
+        t - hand_t0_[0] > hand_T_[0] + 0.5 && t - hand_t0_[1] > hand_T_[1] + 0.5)
+      {
+        for (int i : arm_ctrl_idx_) {q_cmd_[i] = q_joints_[i];}
+        hand_move_active_[0] = false;
+        hand_move_active_[1] = false;
+        arms_locked_ = true;
+        RCLCPP_INFO(get_logger(), "braccia bloccate in spazio giunti");
+      }
+
+      // --- task delle mani ---
+      if (hand_move_active_[0] || hand_move_active_[1]) {
+        T.hand_ref.resize(2);
+        T.hand_active.resize(2);
+        T.hand_vel.resize(2);
+        T.hand_acc.resize(2);
+        const Eigen::Vector3d w_yaw(0.0, 0.0, c.wz);      // rotazione COMANDATA, non misurata
+        for (int k = 0; k < 2; ++k) {
+          if (hand_move_active_[k]) {
+            const HandSample hs = minJerkHand(hand_from_[k], hand_to_[k], t - hand_t0_[k], hand_T_[k]);
+            const pinocchio::SE3 ref_w = oMp * hs.pose;
+            const Eigen::Vector3d r = ref_w.translation() - T.com_ref;
+            T.hand_ref[k] = ref_w;
+            T.hand_active[k] = true;
+            T.hand_vel[k] = oMp.rotation() * hs.vel + T.vcom_ref + w_yaw.cross(r);
+            T.hand_acc[k] = oMp.rotation() * hs.acc + T.acom_ref;
+          } else {
+            T.hand_ref[k] = robot_.framePlacement(hands_[k]);
+            T.hand_active[k] = false;
+            T.hand_vel[k] = Eigen::Vector3d::Zero();
+            T.hand_acc[k] = Eigen::Vector3d::Zero();
+          }
+        }
+        if (hand_move_active_[0]) {
+          for (int idx : left_arm_idx_) {T.w_posture(idx) = 0.05;}
+        }
+        if (hand_move_active_[1]) {
+          for (int idx : right_arm_idx_) {T.w_posture(idx) = 0.05;}
+        }
+        const double err_l = 1000.0 *
+          (robot_.framePlacement(hands_[0]).translation() - T.hand_ref[0].translation()).norm();
+        const double err_r = 1000.0 *
+          (robot_.framePlacement(hands_[1]).translation() - T.hand_ref[1].translation()).norm();
+        const Eigen::Vector3d com_err = robot_.comPos() - T.com_ref;
+        RCLCPP_INFO_THROTTLE(get_logger(), *get_clock(), 500,
+          "mani sx=%.1f dx=%.1f mm | errore CoM x=%.1f y=%.1f mm",
+          err_l, err_r, 1000.0 * com_err.x(), 1000.0 * com_err.y());
+                double lx = 0.0, ly = 0.0, rx = 0.0, ry = 0.0;
+        const bool okL = Center_of_Pressure_Ankle(0, qp_.params.sole_d, lx, ly);
+        const bool okR = Center_of_Pressure_Ankle(1, qp_.params.sole_d, rx, ry);
+        const Eigen::Matrix3d Rb = robot_.baseRotation();
+        const double pitch = std::asin(-Rb(2, 0));
+        RCLCPP_INFO_THROTTLE(get_logger(), *get_clock(), 100,
+          "piedi: CoP L x=%.3f(%d) R x=%.3f(%d) | fz L=%.0f R=%.0f | beccheggio bacino=%.1f deg",
+          lx, okL, rx, okR, foot_force_[0].z(), foot_force_[1].z(), pitch * 180.0 / M_PI);
+        
+      }
+
       static double t_log = 0.0;
       /*if (t - t_log >= 0.1) {
         t_log = t;
@@ -411,7 +530,7 @@ private:
           "t=%.2f seg=%d state=%d,%d zmp=(%.3f,%.3f) com_ref=(%.3f,%.3f) com=(%.3f,%.3f) "
           "err=(%.3f,%.3f) shift=(%.3f,%.3f)",
           t, static_cast<int>(walk_.segment().kind), walk_.footState(0), walk_.footState(1),
-          walk_.zmp().x(), walk_.zmp().y(), T.com_ref.x(), T.com_ref.y(),
+          walk_.zmp(R).x(), walk_.zmp().y(), T.com_ref.x(), T.com_ref.y(),
           com_meas.x(), com_meas.y(), com_meas.x() - T.com_ref.x(), com_meas.y() - T.com_ref.y(),
           walk_.shift().x(), walk_.shift().y());
         double lx = 0, ly = 0, rx = 0, ry = 0;
@@ -431,7 +550,7 @@ private:
         const Eigen::Vector3d pL = robot_.framePlacement(feet_[0]).translation();
         const Eigen::Vector3d pR = robot_.framePlacement(feet_[1]).translation();
         const GaitSeg & gs = walk_.sched.current();
-        RCLCPP_INFO(get_logger(),
+        RCLCPP_INFO(Rget_logger(),
           "feet real L=(%.3f,%.3f) R=(%.3f,%.3f) plan L=(%.3f,%.3f) R=(%.3f,%.3f)",
           pL.x(), pL.y(), pR.x(), pR.y(),
           gs.pos[0].x(), gs.pos[0].y(), gs.pos[1].x(), gs.pos[1].y());
@@ -448,13 +567,24 @@ private:
           static_cast<int>(dbg.adjust));
         RCLCPP_INFO(get_logger(), "dfoot L=(%.3f,%.3f) R=(%.3f,%.3f)",
           dbg.dfoot[0][0], dbg.dfoot[0][1], dbg.dfoot[1][0], dbg.dfoot[1][1]);
+        
       }*/
+
+      const DcmMpcDebug & dbg = walk_.mpc.debug();
+      RCLCPP_INFO_THROTTLE(get_logger(), *get_clock(), 100,
+          "mpc: zmp x=%.3f [lo=%.3f hi=%.3f] | errore DCM x=%.3f | adj=%d fail=%d",
+          dbg.z[0], dbg.lo[0], dbg.hi[0], dbg.xi_err[0],
+          static_cast<int>(dbg.adjust), walk_.mpc.failures());
+      RCLCPP_INFO_THROTTLE(get_logger(), *get_clock(), 100,
+          "mpc: zmp=(%.3f,%.3f) lo=(%.3f,%.3f) hi=(%.3f,%.3f) | errore DCM=(%.3f,%.3f) | adj=%d",
+          dbg.z[0], dbg.z[1], dbg.lo[0], dbg.lo[1], dbg.hi[0], dbg.hi[1],
+          dbg.xi_err[0], dbg.xi_err[1], static_cast<int>(dbg.adjust));
 
       Eigen::VectorXd tau_pin, f;
       Eigen::VectorXd tau_ctrl = Eigen::VectorXd::Zero(nj_);   // DEVE essere dimensionato
 
       const auto tq0 = std::chrono::steady_clock::now();
-      const bool ok = use_qp_ && qp_.solve(robot_, feet_, {}, T, tau_pin, f);
+      const bool ok = use_qp_ && qp_.solve(robot_, feet_, hands_, T, tau_pin, f);
 
       if (ok) {
         robot_.tauPinToControl(tau_pin, tau_ctrl);
@@ -479,13 +609,14 @@ private:
     cmd_pub_->publish(msg);
   }
 
+  // Parametri per Pinocchio (cinematica e dinamica del modello)
   RobotModel robot_;
   MyQp qp_; 
   Walker walk_;
-
   std::vector<std::string> joint_names_;
   std::unordered_map<std::string, size_t> name_to_idx_;
 
+  // Sottoscrizioni e Timer Publisher
   rclcpp::Subscription<sensor_msgs::msg::JointState>::SharedPtr joint_sub_;
   rclcpp::Subscription<nav_msgs::msg::Odometry>::SharedPtr odom_sub_;
   rclcpp::Subscription<geometry_msgs::msg::Wrench>::SharedPtr left_sensor_foot;
@@ -495,66 +626,86 @@ private:
   rclcpp::Subscription<geometry_msgs::msg::Twist>::SharedPtr cmd_sub_;
 
 
-
+  // Velocità giunti, accellerazioni e coppie I/O
   Eigen::VectorXd q_joints_, dq_joints_, q_cmd_, tau_cmd_;
   Eigen::VectorXd dq_cmd, ddq_cmd;
   std::vector<double> desired_commands_;
-  pinocchio::SE3 init_hand_pose_;
-  pinocchio::FrameIndex right_hand_id_{0};
+  int nj_{0};
+  bool joint_state_available_{false};
+  bool initialized_{false};
+  std::string cmd_interface_;
+  double cmd_stamp_ = -1e9, t_last_ = 0.0, cmd_timeout_ = 0.5;
+  VelocityCommand cmd_;
+  Eigen::VectorXd tau_lim_pin_, tau_last_;
+  const double F_ON_ = 30.0, F_OFF_ = 15.0;   // soglie [N]
+  const int N_CONFIRM_ = 3;                   // campioni consecutivi
+  
 
+  // Membri per task centro di Massa e camminata
   Eigen::Vector3d base_pos_ = Eigen::Vector3d::Zero();
   Eigen::Quaterniond base_quat_ = Eigen::Quaterniond::Identity();
   Eigen::Vector3d base_lin_vel_ = Eigen::Vector3d::Zero();
   Eigen::Vector3d base_ang_vel_ = Eigen::Vector3d::Zero();
   bool odom_available_{false};
-  std::vector<pinocchio::FrameIndex> feet_;
-  std::vector<pinocchio::SE3> foot_ref_;
   Eigen::Vector3d com0_ = Eigen::Vector3d::Zero();
   Eigen::Matrix3d R0_ = Eigen::Matrix3d::Identity();
-  Eigen::VectorXd tau_lim_pin_, tau_last_;
   double com_shift_x_{0.0};
-  double Kp_acc_{100.0}, Kd_acc_{20.0};
-  bool use_contact_sensor_{false};
-  int prev_foot_state_[2] = {0, 0};
-
-  Eigen::Vector3d foot_force_[2] = {Eigen::Vector3d::Zero(), Eigen::Vector3d::Zero()};  // 0 = sx, 1 = dx
-  Eigen::Vector3d foot_torque_[2] = {Eigen::Vector3d::Zero(), Eigen::Vector3d::Zero()};
-  bool ft_available_[2] = {false, false};
-  bool foot_contact_[2] = {true, true};   // stato rilevato dal sensore: 0 = sx, 1 = dx
-  int contact_count_[2] = {0, 0};
-  const double F_ON_ = 30.0, F_OFF_ = 15.0;   // soglie [N]
-  const int N_CONFIRM_ = 3;                   // campioni consecutivi
-  double cmd_stamp_ = -1e9, t_last_ = 0.0, cmd_timeout_ = 0.5;
-  VelocityCommand cmd_;
-
-
-  int nj_{0};
-  bool joint_state_available_{false};
-  bool initialized_{false};
-  std::string cmd_interface_;
-  double Kp_{5.0};
-  Eigen::VectorXd Kp_vec_, Kd_vec_;
-  rclcpp::Time t0_;
-  rclcpp::Time time_;
-  bool use_qp_{true};
-  bool use_mpc{true};
-  bool mpc_adjust{true};
-  double mpc_feedback{0.0};
-  double mpc_feedback_vel{0.0};
-
-
   Eigen::Vector3d prev_pos_ = Eigen::Vector3d::Zero();
   Eigen::Quaterniond prev_quat_ = Eigen::Quaterniond::Identity();
   double prev_stamp_{0.0};
   bool have_prev_pose_{false};
 
-  
+
+  // Membri per task Piedi e camminata
+  std::vector<pinocchio::FrameIndex> feet_;
+  std::vector<pinocchio::SE3> foot_ref_;
+  int prev_foot_state_[2] = {0, 0};
+  bool use_contact_sensor_{false};
+  Eigen::Vector3d foot_force_[2] = {Eigen::Vector3d::Zero(), Eigen::Vector3d::Zero()};  // 0 = sx, 1 = dx
+  Eigen::Vector3d foot_torque_[2] = {Eigen::Vector3d::Zero(), Eigen::Vector3d::Zero()};
+  bool ft_available_[2] = {false, false};
+  bool foot_contact_[2] = {true, true};   // stato rilevato dal sensore: 0 = sx, 1 = dx
+  int contact_count_[2] = {0, 0};
   bool walk_enabled_{false};
   double walk_delay_{3.0};
+
+
+  // Membri per task Mani
+  std::vector<pinocchio::FrameIndex> hands_;
+  std::vector<int> right_arm_idx_;
+  std::vector<int> left_arm_idx_;
+  pinocchio::SE3 hand_from_[2], hand_to_[2];
+  double hand_t0_[2] = {0.0, 0.0};
+  double hand_T_[2] = {3.0, 3.0};
+  bool hand_move_active_[2] = {false, false};
+  pinocchio::SE3 init_hand_pose_;
+  pinocchio::FrameIndex right_hand_id_{0};
+
+  // Locking mani
+  std::vector<int> arm_ctrl_idx_;      // indici di controllo (ordine joint_names_) di entrambe le braccia
+  bool arms_locked_{false};
+  
+
+  // Parametri di controllo
+  double Kp_acc_{100.0}, Kd_acc_{20.0};
+  double Kp_{5.0};
+  Eigen::VectorXd Kp_vec_, Kd_vec_;
+
+
+  // Ottimizzazione QP ed MPC
+  bool use_qp_{true};
+  bool use_mpc{true};
+  bool mpc_adjust{true};
+  double mpc_feedback{0.0};
+  double mpc_feedback_vel{0.0};
   Eigen::VectorXd w_post_pin_;
+
+
+  // Timing
   double stamp_{0.0};
   double t0_s_{0.0};
-  
+  rclcpp::Time t0_;
+  rclcpp::Time time_;
 };
 
 int main(int argc, char ** argv)

@@ -1,6 +1,8 @@
 <?xml version="1.0" ?>
 <sdf version="1.8" xmlns:xacro="http://ros.org/wiki/xacro">
 
+
+
 <xacro:macro name="wall" params="name x y yaw length height:=3 thickness:=0.2">
   <link name="${name}">
     <pose>${x} ${y} ${height/2} 0 0 ${yaw}</pose>
@@ -20,6 +22,8 @@
 
   <world name="workbench">
     <gravity>0 0 -9.81</gravity>
+    
+    
     
     <!-- Fisica base -->
     <physics name="1ms" type="ode">
@@ -113,7 +117,7 @@
 
 <!-- Scatola 0.1 m, dinamica, appoggiata sul tavolo -->
 <model name="modello_scatola">
-  <pose>-8.5 5 0.75 0 0 0</pose>   <!-- 0.75 (piano) + 0.05 (metà scatola) + 1 mm -->
+  <pose>-8.15 5 0.75 0 0 0</pose>   <!-- 0.75 (piano) + 0.05 (metà scatola) + 1 mm -->
   <link name="scatola">
     <inertial>
       <mass>0.5</mass>
@@ -124,11 +128,27 @@
     </inertial>
     <visual name="visual">
       <geometry><box><size>0.3 0.3 0.3</size></box></geometry>
+      <material>
+        <ambient>1.0 0.0 0.0 1</ambient>
+        <diffuse>1.0 0.0 0.0 1</diffuse>
+        <specular>0.1 0.1 0.1 1</specular>
+      </material>
     </visual>
     <collision name="collision">
       <geometry><box><size>0.3 0.3 0.3</size></box></geometry>
     </collision>
   </link>
+
+  <include>
+      <uri>model://aruco_marker_20</uri>
+      <name>aruco_marker_20</name>
+      <pose>0 0 0.151 0 0 0</pose>
+  </include>
+
+  <joint name="attach_marker_to_box" type="fixed">
+    <parent>scatola</parent>
+    <child>aruco_marker_20::link</child>
+  </joint>
 </model>
 
 

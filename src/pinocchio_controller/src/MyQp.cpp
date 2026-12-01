@@ -64,24 +64,14 @@ bool MyQp::solve(
   const Eigen::VectorXd & h = robot.nle();
   const Eigen::VectorXd & v = robot.v();
 
-  // --- Jacobiani e Jdot*v di tutti i piedi (LOCAL_WORLD_ALIGNED) ---
-  std::vector<Eigen::MatrixXd> Jf(nfeet);
-  std::vector<Eigen::Matrix<double, 6, 1>> Jdvf(nfeet);
+  // --- Jacobiani dei link sottoposti a contatto (mani e piedi) ---
   pinocchio_controller::RobotModel::Matrix6x J(6, nv);
+  std::vector<Eigen::MatrixXd> Jf(nfeet);
+  std::vector<Eigen::MatrixXd> Jh(nhands);
   for (int k = 0; k < nfeet; ++k) {
     robot.frameJacobian(feet[k], J);
     Jf[k] = J;
   }
-  for (int k = 0; k < nfeet; ++k) {       // dopo i jacobiani: frameJdotV sovrascrive data_.a
-    Jdvf[k] = robot.frameJdotV(feet[k]);
-  }
-
-
-  // --- Jacobiani e Jdot*v mani (LOCAL_WORLD_ALIGNED) ---
-
-  std::vector<Eigen::MatrixXd> Jh(nhands);
-  std::vector<Eigen::Matrix<double, 6, 1>> Jdvh(nhands);
-  
   if (hands_on) {
     for (int k = 0; k < nhands; ++k) {
       robot.frameJacobian(hands[k], J);
@@ -89,6 +79,12 @@ bool MyQp::solve(
     }
   }
 
+  // --- J_dot dei link sottoposti a contatto (mani e piedi) ---
+  std::vector<Eigen::Matrix<double, 6, 1>> Jdvf(nfeet);
+  std::vector<Eigen::Matrix<double, 6, 1>> Jdvh(nhands);
+  for (int k = 0; k < nfeet; ++k) {       // dopo i jacobiani: frameJdotV sovrascrive data_.a
+    Jdvf[k] = robot.frameJdotV(feet[k]);
+  }
   if (hands_on) {
     for (int k = 0; k < nhands; ++k) {
       Jdvh[k] = robot.frameJdotV(hands[k]);
@@ -177,6 +173,34 @@ bool MyQp::solve(
     add_task(Jf[k], a_des - Jdvf[k], P.w_swing);
   }
 
+
+  // task delle mani: stessa legge del piede in volo, posa completa (posizione + orientamento)
+  if (hands_on) {
+    auto hand_error = [&](int k) {
+        Eigen::Matrix<double, 6, 1> e;
+        const pinocchio::SE3 & oMf = robot.framePlacement(hands[k]);
+        e.head<3>() = oMf.translation() - T.hand_ref[k].translation();
+        e.tail<3>() = pinocchio::log3(oMf.rotation() * T.hand_ref[k].rotation().transpose());
+        return e;
+      };
+    for (int k = 0; k < nhands; ++k) {
+      if (!T.hand_active[k]) {
+        continue;
+      }
+      Eigen::Matrix<double, 6, 1> vref = Eigen::Matrix<double, 6, 1>::Zero();
+      Eigen::Matrix<double, 6, 1> aref = Eigen::Matrix<double, 6, 1>::Zero();
+      if (static_cast<int>(T.hand_vel.size()) == nhands) {vref.head<3>() = T.hand_vel[k];}
+      if (static_cast<int>(T.hand_acc.size()) == nhands) {aref.head<3>() = T.hand_acc[k];}
+      const Eigen::Matrix<double, 6, 1> a_des =
+        aref - P.Kp_hand * hand_error(k) + P.Kd_hand * (vref - Jh[k] * v);
+      const Eigen::Matrix<double, 6, 1> a_sat = a_des.cwiseMax(-P.a_hand_max).cwiseMin(P.a_hand_max);
+      const Eigen::Matrix<double, 6, 1> a_task = a_sat - Jdvh[k];
+      add_task(Jh[k].topRows(3), a_task.head(3), P.w_hand);         // posizione
+      add_task(Jh[k].bottomRows(3), a_task.tail(3), P.w_hand_rot);  // orientamento
+    }
+  }
+
+
   // --- Disuguaglianze  l <= C x <= u ---
   const double INF = 1e20;
   const int rows_per_foot = 11;
@@ -186,13 +210,11 @@ bool MyQp::solve(
   Eigen::VectorXd u = Eigen::VectorXd::Zero(nin);
 
   const double d = P.sole_d;
-  const double lx = 0.5 * (P.x_max - P.x_min);
-  const double ly = 0.5 * (P.y_max - P.y_min);
   const int mask = P.debug_mask;
 
   for (int j = 0; j < nc; ++j) {
     const int c0 = nv + 6 * j;
-    const int fx = c0, fy = c0 + 1, fz = c0 + 2, tx = c0 + 3, ty = c0 + 4, tz = c0 + 5;
+    const int fx = c0, fy = c0 + 1, fz = c0 + 2, tz = c0 + 5;
     int r = rows_per_foot * j;
     const int r0 = r;
 
@@ -202,9 +224,7 @@ bool MyQp::solve(
     // attrito (piramide): ±fx - mu fz <= 0, ±fy - mu fz <= 0
     for (int s : {+1, -1}) {C(r, fx) = s; C(r, fz) = -P.mu; ++r;}
     for (int s : {+1, -1}) {C(r, fy) = s; C(r, fz) = -P.mu; ++r;}
-    // CoP dentro la suola. Il wrench e' al frame della caviglia, d sopra la suola:
-    //   x_cop = -(ty + d fx)/fz in [x_min, x_max],  y_cop = (tx - d fy)/fz in [y_min, y_max]
-        // CoP nel frame del piede: il wrench e' nel frame del mondo, lo ruoto con Rf
+    
     const Eigen::Matrix3d Rf = robot.framePlacement(feet[ci[j]]).rotation();
     auto addF = [&](int row, int i, double a) {   // a * componente locale i della forza
         for (int w = 0; w < 3; ++w) {C(row, c0 + w) += a * Rf(w, i);}

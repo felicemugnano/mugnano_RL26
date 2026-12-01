@@ -14,7 +14,9 @@ struct QpParams
   double w_com = 100.0;
   double w_rot = 50.0;
   double w_swing = 200.0;            // task del piede in volo
-  double w_hand = 50.0;              // task delle mani
+  double w_hand = 50.0;             // task delle mani
+  double w_hand_rot = 5.0;           // orientamento della mano: 10 volte piu' debole della posizione
+  
   double w_force = 1e-3;
   double reg = 1e-6;
 
@@ -35,6 +37,7 @@ struct QpParams
   double x_min = -0.04, x_max = 0.11;
   double y_min = -0.025, y_max = 0.025;
   double sole_d = 0.035;             // altezza dell'origine del frame sopra la suola [m]
+  double a_hand_max = 10.0;          // limite all'accelerazione chiesta alla mano [m/s^2, rad/s^2]
 
   int max_iter = 200;
   int debug_mask = 0;                // DEBUG: bit 1=fmin, 2=attrito, 4=CoP, 8=yaw, 16=limiti coppia

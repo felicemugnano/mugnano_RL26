@@ -8,7 +8,7 @@ endif()
 # find dependencies
 find_package(ament_cmake REQUIRED)
 
-install(DIRECTORY urdf launch worlds config meshes
+install(DIRECTORY urdf launch worlds config meshes models
   DESTINATION share/${PROJECT_NAME}
 )
 

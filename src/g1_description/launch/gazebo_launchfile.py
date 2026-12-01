@@ -16,7 +16,7 @@ def generate_launch_description():
     # Percorso della cartella 'share' genitore per risolvere model://g1_description
     pkg_g1_description = get_package_share_directory('g1_description')
     xacro_file = os.path.join(pkg_g1_description, 'urdf', 'g1_control.urdf.xacro')
-    resource_path = os.path.dirname(pkg_g1_description)
+    resource_path = os.path.join(pkg_g1_description, 'worlds') + ':' + os.path.join(pkg_g1_description, 'models') + ':' + os.path.dirname(pkg_g1_description) 
 
     world_src = os.path.join(get_package_share_directory('g1_description'), 'worlds', 'g1_workbench.sdf.xacro')
     world_xml = xacro.process_file(world_src).toxml()
