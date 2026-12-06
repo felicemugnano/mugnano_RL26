@@ -1,0 +1,11 @@
+# --- goal ---
+geometry_msgs/PoseStamped destination   # dove consegnare il pacco (frame map)
+bool return_home                        # true = dopo la consegna torna alla posa di partenza
+---
+# --- result ---
+bool success
+string message
+---
+# --- feedback ---
+string phase                            # fase in corso
+float32 distance_remaining              # [m] distanza residua durante le navigazioni, altrimenti 0

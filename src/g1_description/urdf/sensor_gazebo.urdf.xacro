@@ -53,15 +53,15 @@
   <gazebo reference="d435_link">
     <sensor name="camera" type="rgbd_camera">
       <topic>face_camera</topic>
-      <update_rate>15</update_rate>
+      <update_rate>5</update_rate>
       <always_on>true</always_on>
       <visualize>false</visualize>
       <ignition_frame_id>d435_link</ignition_frame_id>
       <camera>
         <horizontal_fov>1.518</horizontal_fov>
         <image>
-          <width>424</width>
-          <height>240</height>
+          <width>640</width>
+          <height>480</height>
         </image>
         <clip>
           <near>0.2</near>
@@ -96,16 +96,16 @@
   <!--<xacro:ft_sensor joint_name="left_hand_palm_joint"   topic_name="left_hand_ft"  preserve="true"/>
   <xacro:ft_sensor joint_name="right_hand_palm_joint"  topic_name="right_hand_ft" preserve="true"/> --> 
 
-  <!--<gazebo>
+  <gazebo>
     <plugin filename="ignition-gazebo-detachable-joint-system" name="ignition::gazebo::systems::DetachableJoint">
-      <parent_link>right_rubber_hand</parent_link>
+      <parent_link>right_elbow_link</parent_link>
       <child_model>modello_scatola</child_model>
       <child_link>scatola</child_link>
       <detach_topic>/g1/grasp/detach</detach_topic>
       <attach_topic>/g1/grasp/attach</attach_topic>
       <output_topic>/g1/grasp/state</output_topic>
     </plugin>
-  </gazebo> -->
+  </gazebo>
 
   <gazebo reference="right_hand_palm_joint">
     <preserveFixedJoint>true</preserveFixedJoint>

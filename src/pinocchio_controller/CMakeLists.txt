@@ -11,23 +11,24 @@ endif()
 
 find_package(ament_cmake REQUIRED)
 find_package(rclcpp REQUIRED)
+find_package(rclcpp_action REQUIRED)
 find_package(std_msgs REQUIRED)
 find_package(sensor_msgs REQUIRED)
 find_package(nav_msgs REQUIRED)
+find_package(nav2_msgs REQUIRED)
 find_package(Eigen3 REQUIRED)
 find_package(pinocchio REQUIRED)
 find_package(proxsuite REQUIRED)
 find_package(tf2_ros REQUIRED)
 find_package(tf2 REQUIRED)
 find_package(geometry_msgs REQUIRED)
-
-# Workaround: la config CMake di cereal (libcereal-dev) esporta "/include"
-# invece di "/usr/include"
+find_package(tf2_geometry_msgs REQUIRED)
 if(TARGET cereal::cereal)
   set_target_properties(cereal::cereal PROPERTIES
     INTERFACE_INCLUDE_DIRECTORIES /usr/include)
 endif()
 find_package(g1_msgs_for_walk REQUIRED)
+find_package(rclcpp_action REQUIRED)
 
 add_library(pinocchio_robot_model src/pinocchio_modello_robot.cpp)
 target_include_directories(pinocchio_robot_model PUBLIC
@@ -37,6 +38,20 @@ target_link_libraries(pinocchio_robot_model PUBLIC
   pinocchio::pinocchio
   Eigen3::Eigen)
 
+
+add_library(GraspServer src/GraspServer.cpp)
+target_include_directories(GraspServer PUBLIC
+  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+  $<INSTALL_INTERFACE:include>)
+target_link_libraries(GraspServer PUBLIC
+  pinocchio::pinocchio
+  Eigen3::Eigen)
+ament_target_dependencies(GraspServer PUBLIC
+  rclcpp 
+  rclcpp_action 
+  std_msgs 
+  g1_msgs_for_walk)
+  
 
 add_library(MyQp src/MyQp.cpp)
 target_include_directories(MyQp PUBLIC /opt/ros/humble/include)
@@ -51,7 +66,8 @@ add_executable(pinocchio_controller_node src/pinocchio_controller_node.cpp)
 target_link_libraries(pinocchio_controller_node
   pinocchio_robot_model
   MyQp
-  Eigen3::Eigen)
+  Eigen3::Eigen
+  GraspServer)
 ament_target_dependencies(pinocchio_controller_node
   g1_msgs_for_walk
   rclcpp
@@ -67,7 +83,16 @@ ament_target_dependencies(odom_pelvis_tf_node
   tf2
   nav_msgs)
   
-  
+add_executable(delivery_manager src/delivery_manager.cpp)
+ament_target_dependencies(delivery_manager
+  rclcpp 
+  rclcpp_action 
+  geometry_msgs 
+  nav2_msgs 
+  tf2_ros 
+  g1_msgs_for_walk
+  tf2_geometry_msgs)
+install(TARGETS delivery_manager DESTINATION lib/${PROJECT_NAME})
 
 install(DIRECTORY include/ DESTINATION include)
 

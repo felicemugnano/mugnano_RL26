@@ -1,0 +1,303 @@
+[0.008s] Invoking command in '/home/user/ros2_ws/src/build/g1_msgs_for_walk': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/opt/ros/humble /usr/bin/cmake /home/user/ros2_ws/src/g1_msgs_for_walk -DCMAKE_INSTALL_PREFIX=/home/user/ros2_ws/src/install/g1_msgs_for_walk
+[0.049s] -- The C compiler identification is GNU 11.4.0
+[0.091s] -- The CXX compiler identification is GNU 11.4.0
+[0.096s] -- Detecting C compiler ABI info
+[0.143s] -- Detecting C compiler ABI info - done
+[0.148s] -- Check for working C compiler: /usr/bin/cc - skipped
+[0.148s] -- Detecting C compile features
+[0.149s] -- Detecting C compile features - done
+[0.151s] -- Detecting CXX compiler ABI info
+[0.203s] -- Detecting CXX compiler ABI info - done
+[0.208s] -- Check for working CXX compiler: /usr/bin/c++ - skipped
+[0.208s] -- Detecting CXX compile features
+[0.208s] -- Detecting CXX compile features - done
+[0.211s] -- Found ament_cmake: 1.3.15 (/opt/ros/humble/share/ament_cmake/cmake)
+[0.308s] -- Found Python3: /usr/bin/python3 (found version "3.10.12") found components: Interpreter 
+[0.379s] -- Found rosidl_default_generators: 1.2.1 (/opt/ros/humble/share/rosidl_default_generators/cmake)
+[0.382s] -- Using all available rosidl_typesupport_c: rosidl_typesupport_fastrtps_c;rosidl_typesupport_introspection_c
+[0.389s] -- Found rosidl_adapter: 3.1.10 (/opt/ros/humble/share/rosidl_adapter/cmake)
+[0.421s] -- Using all available rosidl_typesupport_cpp: rosidl_typesupport_fastrtps_cpp;rosidl_typesupport_introspection_cpp
+[0.452s] -- Found geometry_msgs: 4.9.2 (/opt/ros/humble/share/geometry_msgs/cmake)
+[0.483s] -- Found action_msgs: 1.2.3 (/opt/ros/humble/share/action_msgs/cmake)
+[0.710s] -- Found ament_cmake_ros: 0.10.1 (/opt/ros/humble/share/ament_cmake_ros/cmake)
+[0.868s] -- Using all available rosidl_typesupport_c: rosidl_typesupport_fastrtps_c;rosidl_typesupport_introspection_c
+[1.069s] -- Using all available rosidl_typesupport_cpp: rosidl_typesupport_fastrtps_cpp;rosidl_typesupport_introspection_cpp
+[1.083s] -- Found PythonInterp: /usr/bin/python3 (found suitable version "3.10.12", minimum required is "3.6") 
+[1.085s] -- Found python_cmake_module: 0.10.0 (/opt/ros/humble/share/python_cmake_module/cmake)
+[1.100s] -- Found PythonLibs: /usr/lib/x86_64-linux-gnu/libpython3.10.so (found suitable version "3.10.12", minimum required is "3.5") 
+[1.100s] -- Using PYTHON_EXECUTABLE: /usr/bin/python3
+[1.100s] -- Using PYTHON_INCLUDE_DIRS: /usr/include/python3.10
+[1.100s] -- Using PYTHON_LIBRARIES: /usr/lib/x86_64-linux-gnu/libpython3.10.so
+[1.115s] -- Found PythonExtra: .so  
+[1.205s] -- Found ament_lint_auto: 0.12.15 (/opt/ros/humble/share/ament_lint_auto/cmake)
+[1.222s] -- Added test 'lint_cmake' to check CMake code style
+[1.223s] -- Added test 'xmllint' to check XML markup files
+[1.225s] -- Configuring done
+[1.250s] -- Generating done
+[1.259s] -- Build files have been written to: /home/user/ros2_ws/src/build/g1_msgs_for_walk
+[1.266s] Invoked command in '/home/user/ros2_ws/src/build/g1_msgs_for_walk' returned '0': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/opt/ros/humble /usr/bin/cmake /home/user/ros2_ws/src/g1_msgs_for_walk -DCMAKE_INSTALL_PREFIX=/home/user/ros2_ws/src/install/g1_msgs_for_walk
+[1.267s] Invoking command in '/home/user/ros2_ws/src/build/g1_msgs_for_walk': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/opt/ros/humble /usr/bin/cmake --build /home/user/ros2_ws/src/build/g1_msgs_for_walk -- -j20 -l20
+[1.296s] [  2%] [34m[1mGenerating C code for ROS interfaces[0m
+[1.306s] [  4%] [34m[1mGenerating Rust code for ROS interfaces[0m
+[1.307s] [  6%] [34m[1mGenerating C++ code for ROS interfaces[0m
+[1.309s] [  6%] Built target ament_cmake_python_copy_g1_msgs_for_walk
+[1.468s] running egg_info
+[1.468s] creating g1_msgs_for_walk.egg-info
+[1.468s] writing g1_msgs_for_walk.egg-info/PKG-INFO
+[1.468s] writing dependency_links to g1_msgs_for_walk.egg-info/dependency_links.txt
+[1.468s] writing top-level names to g1_msgs_for_walk.egg-info/top_level.txt
+[1.469s] writing manifest file 'g1_msgs_for_walk.egg-info/SOURCES.txt'
+[1.470s] reading manifest file 'g1_msgs_for_walk.egg-info/SOURCES.txt'
+[1.470s] writing manifest file 'g1_msgs_for_walk.egg-info/SOURCES.txt'
+[1.491s] [  6%] Built target ament_cmake_python_build_g1_msgs_for_walk_egg
+[1.639s] [  6%] Built target g1_msgs_for_walk__rs
+[1.939s] [  8%] [32mBuilding C object CMakeFiles/g1_msgs_for_walk__rosidl_generator_c.dir/rosidl_generator_c/g1_msgs_for_walk/action/detail/grasp_box__functions.c.o[0m
+[1.939s] [ 10%] [32mBuilding C object CMakeFiles/g1_msgs_for_walk__rosidl_generator_c.dir/rosidl_generator_c/g1_msgs_for_walk/action/detail/deliver_package__functions.c.o[0m
+[1.940s] [ 12%] [32mBuilding C object CMakeFiles/g1_msgs_for_walk__rosidl_generator_c.dir/rosidl_generator_c/g1_msgs_for_walk/action/detail/release_box__functions.c.o[0m
+[1.945s] [ 12%] Built target g1_msgs_for_walk__cpp
+[1.955s] [ 18%] [34m[1mGenerating C++ type support dispatch for ROS interfaces[0m
+[1.955s] [ 18%] [34m[1mGenerating C++ introspection for ROS interfaces[0m
+[1.955s] [ 14%] [34m[1mGenerating C++ type support for eProsima Fast-RTPS[0m
+[2.049s] [ 20%] [32m[1mLinking C shared library libg1_msgs_for_walk__rosidl_generator_c.so[0m
+[2.081s] [ 20%] Built target g1_msgs_for_walk__rosidl_generator_c
+[2.091s] [ 27%] [34m[1mGenerating C type support for eProsima Fast-RTPS[0m
+[2.091s] [ 27%] [34m[1mGenerating C type support dispatch for ROS interfaces[0m
+[2.092s] [ 27%] [34m[1mGenerating C introspection for ROS interfaces[0m
+[2.370s] [ 29%] [32mBuilding CXX object CMakeFiles/g1_msgs_for_walk__rosidl_typesupport_cpp.dir/rosidl_typesupport_cpp/g1_msgs_for_walk/action/deliver_package__type_support.cpp.o[0m
+[2.371s] [ 31%] [32mBuilding CXX object CMakeFiles/g1_msgs_for_walk__rosidl_typesupport_cpp.dir/rosidl_typesupport_cpp/g1_msgs_for_walk/action/grasp_box__type_support.cpp.o[0m
+[2.371s] [ 33%] [32mBuilding CXX object CMakeFiles/g1_msgs_for_walk__rosidl_typesupport_cpp.dir/rosidl_typesupport_cpp/g1_msgs_for_walk/action/release_box__type_support.cpp.o[0m
+[2.448s] [ 35%] [32mBuilding CXX object CMakeFiles/g1_msgs_for_walk__rosidl_typesupport_introspection_cpp.dir/rosidl_typesupport_introspection_cpp/g1_msgs_for_walk/action/detail/release_box__type_support.cpp.o[0m
+[2.450s] [ 39%] [32mBuilding CXX object CMakeFiles/g1_msgs_for_walk__rosidl_typesupport_introspection_cpp.dir/rosidl_typesupport_introspection_cpp/g1_msgs_for_walk/action/detail/grasp_box__type_support.cpp.o[0m
+[2.450s] [ 39%] [32mBuilding CXX object CMakeFiles/g1_msgs_for_walk__rosidl_typesupport_introspection_cpp.dir/rosidl_typesupport_introspection_cpp/g1_msgs_for_walk/action/detail/deliver_package__type_support.cpp.o[0m
+[2.494s] [ 41%] [32mBuilding CXX object CMakeFiles/g1_msgs_for_walk__rosidl_typesupport_c.dir/rosidl_typesupport_c/g1_msgs_for_walk/action/grasp_box__type_support.cpp.o[0m
+[2.496s] [ 43%] [32mBuilding CXX object CMakeFiles/g1_msgs_for_walk__rosidl_typesupport_c.dir/rosidl_typesupport_c/g1_msgs_for_walk/action/deliver_package__type_support.cpp.o[0m
+[2.496s] [ 45%] [32mBuilding CXX object CMakeFiles/g1_msgs_for_walk__rosidl_typesupport_c.dir/rosidl_typesupport_c/g1_msgs_for_walk/action/release_box__type_support.cpp.o[0m
+[2.550s] [ 47%] [32m[1mLinking CXX shared library libg1_msgs_for_walk__rosidl_typesupport_c.so[0m
+[2.561s] [ 50%] [32mBuilding CXX object CMakeFiles/g1_msgs_for_walk__rosidl_typesupport_fastrtps_cpp.dir/rosidl_typesupport_fastrtps_cpp/g1_msgs_for_walk/action/detail/dds_fastrtps/grasp_box__type_support.cpp.o[0m
+[2.563s] [ 54%] [32mBuilding CXX object CMakeFiles/g1_msgs_for_walk__rosidl_typesupport_fastrtps_cpp.dir/rosidl_typesupport_fastrtps_cpp/g1_msgs_for_walk/action/detail/dds_fastrtps/deliver_package__type_support.cpp.o[0m
+[2.564s] [ 54%] [32mBuilding CXX object CMakeFiles/g1_msgs_for_walk__rosidl_typesupport_fastrtps_cpp.dir/rosidl_typesupport_fastrtps_cpp/g1_msgs_for_walk/action/detail/dds_fastrtps/release_box__type_support.cpp.o[0m
+[2.593s] [ 54%] Built target g1_msgs_for_walk__rosidl_typesupport_c
+[2.627s] [ 56%] [32mBuilding C object CMakeFiles/g1_msgs_for_walk__rosidl_typesupport_introspection_c.dir/rosidl_typesupport_introspection_c/g1_msgs_for_walk/action/detail/grasp_box__type_support.c.o[0m
+[2.629s] [ 60%] [32mBuilding C object CMakeFiles/g1_msgs_for_walk__rosidl_typesupport_introspection_c.dir/rosidl_typesupport_introspection_c/g1_msgs_for_walk/action/detail/deliver_package__type_support.c.o[0m
+[2.630s] [ 60%] [32mBuilding C object CMakeFiles/g1_msgs_for_walk__rosidl_typesupport_introspection_c.dir/rosidl_typesupport_introspection_c/g1_msgs_for_walk/action/detail/release_box__type_support.c.o[0m
+[2.681s] [ 62%] [32m[1mLinking C shared library libg1_msgs_for_walk__rosidl_typesupport_introspection_c.so[0m
+[2.697s] [ 64%] [32mBuilding CXX object CMakeFiles/g1_msgs_for_walk__rosidl_typesupport_fastrtps_c.dir/rosidl_typesupport_fastrtps_c/g1_msgs_for_walk/action/detail/release_box__type_support_c.cpp.o[0m
+[2.699s] [ 68%] [32mBuilding CXX object CMakeFiles/g1_msgs_for_walk__rosidl_typesupport_fastrtps_c.dir/rosidl_typesupport_fastrtps_c/g1_msgs_for_walk/action/detail/grasp_box__type_support_c.cpp.o[0m
+[2.699s] [ 68%] [32mBuilding CXX object CMakeFiles/g1_msgs_for_walk__rosidl_typesupport_fastrtps_c.dir/rosidl_typesupport_fastrtps_c/g1_msgs_for_walk/action/detail/deliver_package__type_support_c.cpp.o[0m
+[2.708s] [ 68%] Built target g1_msgs_for_walk__rosidl_typesupport_introspection_c
+[2.943s] [ 70%] [32m[1mLinking CXX shared library libg1_msgs_for_walk__rosidl_typesupport_cpp.so[0m
+[2.980s] [ 70%] Built target g1_msgs_for_walk__rosidl_typesupport_cpp
+[2.994s] [ 72%] [32m[1mLinking CXX shared library libg1_msgs_for_walk__rosidl_typesupport_fastrtps_c.so[0m
+[3.054s] [ 72%] Built target g1_msgs_for_walk__rosidl_typesupport_fastrtps_c
+[3.086s] [ 75%] [32m[1mLinking CXX shared library libg1_msgs_for_walk__rosidl_typesupport_fastrtps_cpp.so[0m
+[3.095s] [ 77%] [32m[1mLinking CXX shared library libg1_msgs_for_walk__rosidl_typesupport_introspection_cpp.so[0m
+[3.139s] [ 77%] Built target g1_msgs_for_walk__rosidl_typesupport_fastrtps_cpp
+[3.142s] [ 77%] Built target g1_msgs_for_walk__rosidl_typesupport_introspection_cpp
+[3.156s] [ 77%] Built target g1_msgs_for_walk
+[3.170s] [ 79%] [34m[1mGenerating Python code for ROS interfaces[0m
+[4.265s] [ 79%] Built target g1_msgs_for_walk__py
+[4.279s] [ 81%] [32mBuilding C object CMakeFiles/g1_msgs_for_walk__rosidl_generator_py.dir/rosidl_generator_py/g1_msgs_for_walk/action/_deliver_package_s.c.o[0m
+[4.279s] [ 83%] [32mBuilding C object CMakeFiles/g1_msgs_for_walk__rosidl_generator_py.dir/rosidl_generator_py/g1_msgs_for_walk/action/_grasp_box_s.c.o[0m
+[4.279s] [ 85%] [32mBuilding C object CMakeFiles/g1_msgs_for_walk__rosidl_generator_py.dir/rosidl_generator_py/g1_msgs_for_walk/action/_release_box_s.c.o[0m
+[4.377s] [ 87%] [32m[1mLinking C shared library rosidl_generator_py/g1_msgs_for_walk/libg1_msgs_for_walk__rosidl_generator_py.so[0m
+[4.406s] [ 87%] Built target g1_msgs_for_walk__rosidl_generator_py
+[4.423s] [ 89%] [32mBuilding C object CMakeFiles/g1_msgs_for_walk__rosidl_typesupport_c__pyext.dir/rosidl_generator_py/g1_msgs_for_walk/_g1_msgs_for_walk_s.ep.rosidl_typesupport_c.c.o[0m
+[4.423s] [ 91%] [32mBuilding C object CMakeFiles/g1_msgs_for_walk__rosidl_typesupport_fastrtps_c__pyext.dir/rosidl_generator_py/g1_msgs_for_walk/_g1_msgs_for_walk_s.ep.rosidl_typesupport_fastrtps_c.c.o[0m
+[4.423s] [ 93%] [32mBuilding C object CMakeFiles/g1_msgs_for_walk__rosidl_typesupport_introspection_c__pyext.dir/rosidl_generator_py/g1_msgs_for_walk/_g1_msgs_for_walk_s.ep.rosidl_typesupport_introspection_c.c.o[0m
+[4.536s] [ 97%] [32m[1mLinking C shared library rosidl_generator_py/g1_msgs_for_walk/g1_msgs_for_walk_s__rosidl_typesupport_introspection_c.cpython-310-x86_64-linux-gnu.so[0m
+[4.536s] [ 97%] [32m[1mLinking C shared library rosidl_generator_py/g1_msgs_for_walk/g1_msgs_for_walk_s__rosidl_typesupport_c.cpython-310-x86_64-linux-gnu.so[0m
+[4.547s] [100%] [32m[1mLinking C shared library rosidl_generator_py/g1_msgs_for_walk/g1_msgs_for_walk_s__rosidl_typesupport_fastrtps_c.cpython-310-x86_64-linux-gnu.so[0m
+[4.576s] [100%] Built target g1_msgs_for_walk__rosidl_typesupport_c__pyext
+[4.576s] [100%] Built target g1_msgs_for_walk__rosidl_typesupport_introspection_c__pyext
+[4.577s] [100%] Built target g1_msgs_for_walk__rosidl_typesupport_fastrtps_c__pyext
+[4.586s] Invoked command in '/home/user/ros2_ws/src/build/g1_msgs_for_walk' returned '0': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/opt/ros/humble /usr/bin/cmake --build /home/user/ros2_ws/src/build/g1_msgs_for_walk -- -j20 -l20
+[4.587s] Invoking command in '/home/user/ros2_ws/src/build/g1_msgs_for_walk': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/opt/ros/humble /usr/bin/cmake --install /home/user/ros2_ws/src/build/g1_msgs_for_walk
+[4.593s] -- Install configuration: ""
+[4.593s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/share/ament_index/resource_index/rosidl_interfaces/g1_msgs_for_walk
+[4.593s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/include/g1_msgs_for_walk/g1_msgs_for_walk
+[4.593s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/include/g1_msgs_for_walk/g1_msgs_for_walk/action
+[4.593s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/include/g1_msgs_for_walk/g1_msgs_for_walk/action/detail
+[4.593s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/include/g1_msgs_for_walk/g1_msgs_for_walk/action/detail/deliver_package__functions.c
+[4.593s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/include/g1_msgs_for_walk/g1_msgs_for_walk/action/detail/release_box__functions.c
+[4.593s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/include/g1_msgs_for_walk/g1_msgs_for_walk/action/detail/release_box__type_support.h
+[4.593s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/include/g1_msgs_for_walk/g1_msgs_for_walk/action/detail/deliver_package__functions.h
+[4.593s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/include/g1_msgs_for_walk/g1_msgs_for_walk/action/detail/grasp_box__functions.c
+[4.593s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/include/g1_msgs_for_walk/g1_msgs_for_walk/action/detail/grasp_box__struct.h
+[4.593s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/include/g1_msgs_for_walk/g1_msgs_for_walk/action/detail/grasp_box__type_support.h
+[4.593s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/include/g1_msgs_for_walk/g1_msgs_for_walk/action/detail/grasp_box__functions.h
+[4.593s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/include/g1_msgs_for_walk/g1_msgs_for_walk/action/detail/release_box__struct.h
+[4.593s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/include/g1_msgs_for_walk/g1_msgs_for_walk/action/detail/deliver_package__struct.h
+[4.593s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/include/g1_msgs_for_walk/g1_msgs_for_walk/action/detail/deliver_package__type_support.h
+[4.593s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/include/g1_msgs_for_walk/g1_msgs_for_walk/action/detail/release_box__functions.h
+[4.593s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/include/g1_msgs_for_walk/g1_msgs_for_walk/action/grasp_box.h
+[4.593s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/include/g1_msgs_for_walk/g1_msgs_for_walk/action/release_box.h
+[4.594s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/include/g1_msgs_for_walk/g1_msgs_for_walk/action/deliver_package.h
+[4.594s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/include/g1_msgs_for_walk/g1_msgs_for_walk/msg
+[4.594s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/include/g1_msgs_for_walk/g1_msgs_for_walk/msg/rosidl_generator_c__visibility_control.h
+[4.594s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/share/g1_msgs_for_walk/environment/library_path.sh
+[4.594s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/share/g1_msgs_for_walk/environment/library_path.dsv
+[4.594s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/lib/libg1_msgs_for_walk__rosidl_generator_c.so
+[4.594s] -- Set runtime path of "/home/user/ros2_ws/src/install/g1_msgs_for_walk/lib/libg1_msgs_for_walk__rosidl_generator_c.so" to ""
+[4.594s] -- Up-to-date: /home/user/ros2_ws/src/install/g1_msgs_for_walk/include/g1_msgs_for_walk/g1_msgs_for_walk
+[4.594s] -- Up-to-date: /home/user/ros2_ws/src/install/g1_msgs_for_walk/include/g1_msgs_for_walk/g1_msgs_for_walk/action
+[4.594s] -- Up-to-date: /home/user/ros2_ws/src/install/g1_msgs_for_walk/include/g1_msgs_for_walk/g1_msgs_for_walk/action/detail
+[4.594s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/include/g1_msgs_for_walk/g1_msgs_for_walk/action/detail/release_box__rosidl_typesupport_fastrtps_c.h
+[4.594s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/include/g1_msgs_for_walk/g1_msgs_for_walk/action/detail/deliver_package__rosidl_typesupport_fastrtps_c.h
+[4.594s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/include/g1_msgs_for_walk/g1_msgs_for_walk/action/detail/grasp_box__rosidl_typesupport_fastrtps_c.h
+[4.594s] -- Up-to-date: /home/user/ros2_ws/src/install/g1_msgs_for_walk/include/g1_msgs_for_walk/g1_msgs_for_walk/msg
+[4.594s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/include/g1_msgs_for_walk/g1_msgs_for_walk/msg/rosidl_typesupport_fastrtps_c__visibility_control.h
+[4.595s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/lib/libg1_msgs_for_walk__rosidl_typesupport_fastrtps_c.so
+[4.595s] -- Set runtime path of "/home/user/ros2_ws/src/install/g1_msgs_for_walk/lib/libg1_msgs_for_walk__rosidl_typesupport_fastrtps_c.so" to ""
+[4.595s] -- Up-to-date: /home/user/ros2_ws/src/install/g1_msgs_for_walk/include/g1_msgs_for_walk/g1_msgs_for_walk
+[4.595s] -- Up-to-date: /home/user/ros2_ws/src/install/g1_msgs_for_walk/include/g1_msgs_for_walk/g1_msgs_for_walk/action
+[4.595s] -- Up-to-date: /home/user/ros2_ws/src/install/g1_msgs_for_walk/include/g1_msgs_for_walk/g1_msgs_for_walk/action/detail
+[4.595s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/include/g1_msgs_for_walk/g1_msgs_for_walk/action/detail/grasp_box__rosidl_typesupport_introspection_c.h
+[4.595s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/include/g1_msgs_for_walk/g1_msgs_for_walk/action/detail/grasp_box__type_support.c
+[4.595s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/include/g1_msgs_for_walk/g1_msgs_for_walk/action/detail/deliver_package__rosidl_typesupport_introspection_c.h
+[4.595s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/include/g1_msgs_for_walk/g1_msgs_for_walk/action/detail/deliver_package__type_support.c
+[4.595s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/include/g1_msgs_for_walk/g1_msgs_for_walk/action/detail/release_box__rosidl_typesupport_introspection_c.h
+[4.595s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/include/g1_msgs_for_walk/g1_msgs_for_walk/action/detail/release_box__type_support.c
+[4.595s] -- Up-to-date: /home/user/ros2_ws/src/install/g1_msgs_for_walk/include/g1_msgs_for_walk/g1_msgs_for_walk/msg
+[4.595s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/include/g1_msgs_for_walk/g1_msgs_for_walk/msg/rosidl_typesupport_introspection_c__visibility_control.h
+[4.595s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/lib/libg1_msgs_for_walk__rosidl_typesupport_introspection_c.so
+[4.595s] -- Set runtime path of "/home/user/ros2_ws/src/install/g1_msgs_for_walk/lib/libg1_msgs_for_walk__rosidl_typesupport_introspection_c.so" to ""
+[4.595s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/lib/libg1_msgs_for_walk__rosidl_typesupport_c.so
+[4.596s] -- Set runtime path of "/home/user/ros2_ws/src/install/g1_msgs_for_walk/lib/libg1_msgs_for_walk__rosidl_typesupport_c.so" to ""
+[4.596s] -- Up-to-date: /home/user/ros2_ws/src/install/g1_msgs_for_walk/include/g1_msgs_for_walk/g1_msgs_for_walk
+[4.596s] -- Up-to-date: /home/user/ros2_ws/src/install/g1_msgs_for_walk/include/g1_msgs_for_walk/g1_msgs_for_walk/action
+[4.596s] -- Up-to-date: /home/user/ros2_ws/src/install/g1_msgs_for_walk/include/g1_msgs_for_walk/g1_msgs_for_walk/action/detail
+[4.596s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/include/g1_msgs_for_walk/g1_msgs_for_walk/action/detail/deliver_package__builder.hpp
+[4.596s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/include/g1_msgs_for_walk/g1_msgs_for_walk/action/detail/deliver_package__type_support.hpp
+[4.596s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/include/g1_msgs_for_walk/g1_msgs_for_walk/action/detail/grasp_box__builder.hpp
+[4.596s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/include/g1_msgs_for_walk/g1_msgs_for_walk/action/detail/release_box__type_support.hpp
+[4.596s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/include/g1_msgs_for_walk/g1_msgs_for_walk/action/detail/grasp_box__traits.hpp
+[4.596s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/include/g1_msgs_for_walk/g1_msgs_for_walk/action/detail/release_box__struct.hpp
+[4.596s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/include/g1_msgs_for_walk/g1_msgs_for_walk/action/detail/deliver_package__struct.hpp
+[4.596s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/include/g1_msgs_for_walk/g1_msgs_for_walk/action/detail/grasp_box__type_support.hpp
+[4.596s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/include/g1_msgs_for_walk/g1_msgs_for_walk/action/detail/release_box__traits.hpp
+[4.596s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/include/g1_msgs_for_walk/g1_msgs_for_walk/action/detail/grasp_box__struct.hpp
+[4.596s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/include/g1_msgs_for_walk/g1_msgs_for_walk/action/detail/release_box__builder.hpp
+[4.596s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/include/g1_msgs_for_walk/g1_msgs_for_walk/action/detail/deliver_package__traits.hpp
+[4.596s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/include/g1_msgs_for_walk/g1_msgs_for_walk/action/deliver_package.hpp
+[4.596s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/include/g1_msgs_for_walk/g1_msgs_for_walk/action/grasp_box.hpp
+[4.597s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/include/g1_msgs_for_walk/g1_msgs_for_walk/action/release_box.hpp
+[4.597s] -- Up-to-date: /home/user/ros2_ws/src/install/g1_msgs_for_walk/include/g1_msgs_for_walk/g1_msgs_for_walk/msg
+[4.597s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/include/g1_msgs_for_walk/g1_msgs_for_walk/msg/rosidl_generator_cpp__visibility_control.hpp
+[4.597s] -- Up-to-date: /home/user/ros2_ws/src/install/g1_msgs_for_walk/include/g1_msgs_for_walk/g1_msgs_for_walk
+[4.597s] -- Up-to-date: /home/user/ros2_ws/src/install/g1_msgs_for_walk/include/g1_msgs_for_walk/g1_msgs_for_walk/action
+[4.597s] -- Up-to-date: /home/user/ros2_ws/src/install/g1_msgs_for_walk/include/g1_msgs_for_walk/g1_msgs_for_walk/action/detail
+[4.597s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/include/g1_msgs_for_walk/g1_msgs_for_walk/action/detail/grasp_box__rosidl_typesupport_fastrtps_cpp.hpp
+[4.597s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/include/g1_msgs_for_walk/g1_msgs_for_walk/action/detail/deliver_package__rosidl_typesupport_fastrtps_cpp.hpp
+[4.597s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/include/g1_msgs_for_walk/g1_msgs_for_walk/action/detail/dds_fastrtps
+[4.597s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/include/g1_msgs_for_walk/g1_msgs_for_walk/action/detail/release_box__rosidl_typesupport_fastrtps_cpp.hpp
+[4.597s] -- Up-to-date: /home/user/ros2_ws/src/install/g1_msgs_for_walk/include/g1_msgs_for_walk/g1_msgs_for_walk/msg
+[4.597s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/include/g1_msgs_for_walk/g1_msgs_for_walk/msg/rosidl_typesupport_fastrtps_cpp__visibility_control.h
+[4.597s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/lib/libg1_msgs_for_walk__rosidl_typesupport_fastrtps_cpp.so
+[4.597s] -- Set runtime path of "/home/user/ros2_ws/src/install/g1_msgs_for_walk/lib/libg1_msgs_for_walk__rosidl_typesupport_fastrtps_cpp.so" to ""
+[4.597s] -- Up-to-date: /home/user/ros2_ws/src/install/g1_msgs_for_walk/include/g1_msgs_for_walk/g1_msgs_for_walk
+[4.597s] -- Up-to-date: /home/user/ros2_ws/src/install/g1_msgs_for_walk/include/g1_msgs_for_walk/g1_msgs_for_walk/action
+[4.597s] -- Up-to-date: /home/user/ros2_ws/src/install/g1_msgs_for_walk/include/g1_msgs_for_walk/g1_msgs_for_walk/action/detail
+[4.597s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/include/g1_msgs_for_walk/g1_msgs_for_walk/action/detail/grasp_box__type_support.cpp
+[4.598s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/include/g1_msgs_for_walk/g1_msgs_for_walk/action/detail/deliver_package__rosidl_typesupport_introspection_cpp.hpp
+[4.598s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/include/g1_msgs_for_walk/g1_msgs_for_walk/action/detail/release_box__type_support.cpp
+[4.598s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/include/g1_msgs_for_walk/g1_msgs_for_walk/action/detail/grasp_box__rosidl_typesupport_introspection_cpp.hpp
+[4.598s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/include/g1_msgs_for_walk/g1_msgs_for_walk/action/detail/release_box__rosidl_typesupport_introspection_cpp.hpp
+[4.598s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/include/g1_msgs_for_walk/g1_msgs_for_walk/action/detail/deliver_package__type_support.cpp
+[4.598s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/lib/libg1_msgs_for_walk__rosidl_typesupport_introspection_cpp.so
+[4.598s] -- Set runtime path of "/home/user/ros2_ws/src/install/g1_msgs_for_walk/lib/libg1_msgs_for_walk__rosidl_typesupport_introspection_cpp.so" to ""
+[4.598s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/lib/libg1_msgs_for_walk__rosidl_typesupport_cpp.so
+[4.598s] -- Set runtime path of "/home/user/ros2_ws/src/install/g1_msgs_for_walk/lib/libg1_msgs_for_walk__rosidl_typesupport_cpp.so" to ""
+[4.598s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/share/g1_msgs_for_walk/environment/pythonpath.sh
+[4.598s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/share/g1_msgs_for_walk/environment/pythonpath.dsv
+[4.598s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/local/lib/python3.10/dist-packages/g1_msgs_for_walk-0.0.0-py3.10.egg-info
+[4.598s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/local/lib/python3.10/dist-packages/g1_msgs_for_walk-0.0.0-py3.10.egg-info/dependency_links.txt
+[4.598s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/local/lib/python3.10/dist-packages/g1_msgs_for_walk-0.0.0-py3.10.egg-info/top_level.txt
+[4.599s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/local/lib/python3.10/dist-packages/g1_msgs_for_walk-0.0.0-py3.10.egg-info/SOURCES.txt
+[4.599s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/local/lib/python3.10/dist-packages/g1_msgs_for_walk-0.0.0-py3.10.egg-info/PKG-INFO
+[4.599s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/local/lib/python3.10/dist-packages/g1_msgs_for_walk
+[4.599s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/local/lib/python3.10/dist-packages/g1_msgs_for_walk/_g1_msgs_for_walk_s.ep.rosidl_typesupport_introspection_c.c
+[4.599s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/local/lib/python3.10/dist-packages/g1_msgs_for_walk/_g1_msgs_for_walk_s.ep.rosidl_typesupport_fastrtps_c.c
+[4.599s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/local/lib/python3.10/dist-packages/g1_msgs_for_walk/g1_msgs_for_walk_s__rosidl_typesupport_c.cpython-310-x86_64-linux-gnu.so
+[4.599s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/local/lib/python3.10/dist-packages/g1_msgs_for_walk/g1_msgs_for_walk_s__rosidl_typesupport_introspection_c.cpython-310-x86_64-linux-gnu.so
+[4.599s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/local/lib/python3.10/dist-packages/g1_msgs_for_walk/_g1_msgs_for_walk_s.ep.rosidl_typesupport_c.c
+[4.599s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/local/lib/python3.10/dist-packages/g1_msgs_for_walk/action
+[4.599s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/local/lib/python3.10/dist-packages/g1_msgs_for_walk/action/_release_box_s.c
+[4.599s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/local/lib/python3.10/dist-packages/g1_msgs_for_walk/action/_deliver_package.py
+[4.599s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/local/lib/python3.10/dist-packages/g1_msgs_for_walk/action/_grasp_box_s.c
+[4.599s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/local/lib/python3.10/dist-packages/g1_msgs_for_walk/action/_deliver_package_s.c
+[4.600s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/local/lib/python3.10/dist-packages/g1_msgs_for_walk/action/_grasp_box.py
+[4.600s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/local/lib/python3.10/dist-packages/g1_msgs_for_walk/action/_release_box.py
+[4.600s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/local/lib/python3.10/dist-packages/g1_msgs_for_walk/action/__init__.py
+[4.600s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/local/lib/python3.10/dist-packages/g1_msgs_for_walk/libg1_msgs_for_walk__rosidl_generator_py.so
+[4.600s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/local/lib/python3.10/dist-packages/g1_msgs_for_walk/g1_msgs_for_walk_s__rosidl_typesupport_fastrtps_c.cpython-310-x86_64-linux-gnu.so
+[4.600s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/local/lib/python3.10/dist-packages/g1_msgs_for_walk/__init__.py
+[4.632s] Listing '/home/user/ros2_ws/src/install/g1_msgs_for_walk/local/lib/python3.10/dist-packages/g1_msgs_for_walk'...
+[4.632s] Compiling '/home/user/ros2_ws/src/install/g1_msgs_for_walk/local/lib/python3.10/dist-packages/g1_msgs_for_walk/__init__.py'...
+[4.632s] Listing '/home/user/ros2_ws/src/install/g1_msgs_for_walk/local/lib/python3.10/dist-packages/g1_msgs_for_walk/action'...
+[4.632s] Compiling '/home/user/ros2_ws/src/install/g1_msgs_for_walk/local/lib/python3.10/dist-packages/g1_msgs_for_walk/action/__init__.py'...
+[4.632s] Compiling '/home/user/ros2_ws/src/install/g1_msgs_for_walk/local/lib/python3.10/dist-packages/g1_msgs_for_walk/action/_deliver_package.py'...
+[4.632s] Compiling '/home/user/ros2_ws/src/install/g1_msgs_for_walk/local/lib/python3.10/dist-packages/g1_msgs_for_walk/action/_grasp_box.py'...
+[4.632s] Compiling '/home/user/ros2_ws/src/install/g1_msgs_for_walk/local/lib/python3.10/dist-packages/g1_msgs_for_walk/action/_release_box.py'...
+[4.634s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/local/lib/python3.10/dist-packages/g1_msgs_for_walk/g1_msgs_for_walk_s__rosidl_typesupport_fastrtps_c.cpython-310-x86_64-linux-gnu.so
+[4.635s] -- Set runtime path of "/home/user/ros2_ws/src/install/g1_msgs_for_walk/local/lib/python3.10/dist-packages/g1_msgs_for_walk/g1_msgs_for_walk_s__rosidl_typesupport_fastrtps_c.cpython-310-x86_64-linux-gnu.so" to ""
+[4.635s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/local/lib/python3.10/dist-packages/g1_msgs_for_walk/g1_msgs_for_walk_s__rosidl_typesupport_introspection_c.cpython-310-x86_64-linux-gnu.so
+[4.635s] -- Set runtime path of "/home/user/ros2_ws/src/install/g1_msgs_for_walk/local/lib/python3.10/dist-packages/g1_msgs_for_walk/g1_msgs_for_walk_s__rosidl_typesupport_introspection_c.cpython-310-x86_64-linux-gnu.so" to ""
+[4.635s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/local/lib/python3.10/dist-packages/g1_msgs_for_walk/g1_msgs_for_walk_s__rosidl_typesupport_c.cpython-310-x86_64-linux-gnu.so
+[4.635s] -- Set runtime path of "/home/user/ros2_ws/src/install/g1_msgs_for_walk/local/lib/python3.10/dist-packages/g1_msgs_for_walk/g1_msgs_for_walk_s__rosidl_typesupport_c.cpython-310-x86_64-linux-gnu.so" to ""
+[4.635s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/lib/libg1_msgs_for_walk__rosidl_generator_py.so
+[4.635s] -- Set runtime path of "/home/user/ros2_ws/src/install/g1_msgs_for_walk/lib/libg1_msgs_for_walk__rosidl_generator_py.so" to ""
+[4.635s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/share/g1_msgs_for_walk/rust
+[4.635s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/share/g1_msgs_for_walk/rust/src
+[4.635s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/share/g1_msgs_for_walk/rust/src/action.rs
+[4.635s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/share/g1_msgs_for_walk/rust/src/action
+[4.635s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/share/g1_msgs_for_walk/rust/src/action/rmw.rs
+[4.636s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/share/g1_msgs_for_walk/rust/src/lib.rs
+[4.636s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/share/g1_msgs_for_walk/rust/Cargo.toml
+[4.636s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/share/g1_msgs_for_walk/rust/build.rs
+[4.636s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/share/g1_msgs_for_walk/action/DeliverPackage.idl
+[4.636s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/share/g1_msgs_for_walk/action/GraspBox.idl
+[4.636s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/share/g1_msgs_for_walk/action/ReleaseBox.idl
+[4.636s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/share/g1_msgs_for_walk/action/DeliverPackage.action
+[4.636s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/share/g1_msgs_for_walk/action/GraspBox.action
+[4.636s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/share/g1_msgs_for_walk/action/ReleaseBox.action
+[4.636s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/share/ament_index/resource_index/package_run_dependencies/g1_msgs_for_walk
+[4.636s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/share/ament_index/resource_index/parent_prefix_path/g1_msgs_for_walk
+[4.636s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/share/g1_msgs_for_walk/environment/ament_prefix_path.sh
+[4.636s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/share/g1_msgs_for_walk/environment/ament_prefix_path.dsv
+[4.636s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/share/g1_msgs_for_walk/environment/path.sh
+[4.636s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/share/g1_msgs_for_walk/environment/path.dsv
+[4.636s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/share/g1_msgs_for_walk/local_setup.bash
+[4.636s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/share/g1_msgs_for_walk/local_setup.sh
+[4.637s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/share/g1_msgs_for_walk/local_setup.zsh
+[4.637s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/share/g1_msgs_for_walk/local_setup.dsv
+[4.637s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/share/g1_msgs_for_walk/package.dsv
+[4.637s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/share/ament_index/resource_index/packages/g1_msgs_for_walk
+[4.637s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/share/g1_msgs_for_walk/cmake/export_g1_msgs_for_walk__rosidl_generator_cExport.cmake
+[4.637s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/share/g1_msgs_for_walk/cmake/export_g1_msgs_for_walk__rosidl_generator_cExport-noconfig.cmake
+[4.637s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/share/g1_msgs_for_walk/cmake/export_g1_msgs_for_walk__rosidl_typesupport_fastrtps_cExport.cmake
+[4.637s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/share/g1_msgs_for_walk/cmake/export_g1_msgs_for_walk__rosidl_typesupport_fastrtps_cExport-noconfig.cmake
+[4.637s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/share/g1_msgs_for_walk/cmake/g1_msgs_for_walk__rosidl_typesupport_introspection_cExport.cmake
+[4.637s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/share/g1_msgs_for_walk/cmake/g1_msgs_for_walk__rosidl_typesupport_introspection_cExport-noconfig.cmake
+[4.637s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/share/g1_msgs_for_walk/cmake/g1_msgs_for_walk__rosidl_typesupport_cExport.cmake
+[4.637s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/share/g1_msgs_for_walk/cmake/g1_msgs_for_walk__rosidl_typesupport_cExport-noconfig.cmake
+[4.637s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/share/g1_msgs_for_walk/cmake/export_g1_msgs_for_walk__rosidl_generator_cppExport.cmake
+[4.637s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/share/g1_msgs_for_walk/cmake/export_g1_msgs_for_walk__rosidl_typesupport_fastrtps_cppExport.cmake
+[4.637s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/share/g1_msgs_for_walk/cmake/export_g1_msgs_for_walk__rosidl_typesupport_fastrtps_cppExport-noconfig.cmake
+[4.637s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/share/g1_msgs_for_walk/cmake/g1_msgs_for_walk__rosidl_typesupport_introspection_cppExport.cmake
+[4.638s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/share/g1_msgs_for_walk/cmake/g1_msgs_for_walk__rosidl_typesupport_introspection_cppExport-noconfig.cmake
+[4.638s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/share/g1_msgs_for_walk/cmake/g1_msgs_for_walk__rosidl_typesupport_cppExport.cmake
+[4.638s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/share/g1_msgs_for_walk/cmake/g1_msgs_for_walk__rosidl_typesupport_cppExport-noconfig.cmake
+[4.638s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/share/g1_msgs_for_walk/cmake/export_g1_msgs_for_walk__rosidl_generator_pyExport.cmake
+[4.638s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/share/g1_msgs_for_walk/cmake/export_g1_msgs_for_walk__rosidl_generator_pyExport-noconfig.cmake
+[4.638s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/share/g1_msgs_for_walk/cmake/rosidl_cmake-extras.cmake
+[4.638s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/share/g1_msgs_for_walk/cmake/ament_cmake_export_dependencies-extras.cmake
+[4.638s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/share/g1_msgs_for_walk/cmake/ament_cmake_export_include_directories-extras.cmake
+[4.638s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/share/g1_msgs_for_walk/cmake/ament_cmake_export_libraries-extras.cmake
+[4.638s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/share/g1_msgs_for_walk/cmake/ament_cmake_export_targets-extras.cmake
+[4.638s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/share/g1_msgs_for_walk/cmake/rosidl_cmake_export_typesupport_targets-extras.cmake
+[4.638s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/share/g1_msgs_for_walk/cmake/rosidl_cmake_export_typesupport_libraries-extras.cmake
+[4.638s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/share/g1_msgs_for_walk/cmake/rosidl_cmake_aggregate_target-extras.cmake
+[4.638s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/share/g1_msgs_for_walk/cmake/g1_msgs_for_walkConfig.cmake
+[4.638s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/share/g1_msgs_for_walk/cmake/g1_msgs_for_walkConfig-version.cmake
+[4.638s] -- Installing: /home/user/ros2_ws/src/install/g1_msgs_for_walk/share/g1_msgs_for_walk/package.xml
+[4.641s] Invoked command in '/home/user/ros2_ws/src/build/g1_msgs_for_walk' returned '0': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/opt/ros/humble /usr/bin/cmake --install /home/user/ros2_ws/src/build/g1_msgs_for_walk

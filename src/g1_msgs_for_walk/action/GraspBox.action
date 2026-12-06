@@ -1,0 +1,12 @@
+# --- goal ---
+geometry_msgs/PoseStamped box_pose      # posa del pacco (frame map)
+float64 box_mass                        # [kg]
+geometry_msgs/Vector3 box_size          # [m]
+---
+# --- result ---
+bool success
+string message
+---
+# --- feedback ---
+string phase
+float64 hand_error                      # [m] errore massimo delle mani

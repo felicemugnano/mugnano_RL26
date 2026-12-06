@@ -191,12 +191,21 @@ bool MyQp::solve(
       Eigen::Matrix<double, 6, 1> aref = Eigen::Matrix<double, 6, 1>::Zero();
       if (static_cast<int>(T.hand_vel.size()) == nhands) {vref.head<3>() = T.hand_vel[k];}
       if (static_cast<int>(T.hand_acc.size()) == nhands) {aref.head<3>() = T.hand_acc[k];}
-      const Eigen::Matrix<double, 6, 1> a_des =
-        aref - P.Kp_hand * hand_error(k) + P.Kd_hand * (vref - Jh[k] * v);
-      const Eigen::Matrix<double, 6, 1> a_sat = a_des.cwiseMax(-P.a_hand_max).cwiseMin(P.a_hand_max);
+      const Eigen::Matrix<double, 6, 1> e = hand_error(k);
+      const Eigen::Matrix<double, 6, 1> vh = Jh[k] * v;
+      Eigen::Matrix<double, 6, 1> a_des;
+      a_des.head(3) = aref.head(3) - P.Kp_hand * e.head(3) + P.Kd_hand * (vref.head(3) - vh.head(3));
+      a_des.tail(3) = aref.tail(3) - P.Kp_hand_rot * e.tail(3) + P.Kd_hand_rot * (vref.tail(3) - vh.tail(3));
+      Eigen::Matrix<double,6,1> a_sat = a_des;
+      a_sat.head(3) = a_des.head(3).cwiseMax(-P.a_hand_max).cwiseMin(P.a_hand_max);
+      a_sat.tail(3) = a_des.tail(3).cwiseMax(-P.a_hand_max_rot).cwiseMin(P.a_hand_max_rot);
       const Eigen::Matrix<double, 6, 1> a_task = a_sat - Jdvh[k];
-      add_task(Jh[k].topRows(3), a_task.head(3), P.w_hand);         // posizione
-      add_task(Jh[k].bottomRows(3), a_task.tail(3), P.w_hand_rot);  // orientamento
+      Eigen::MatrixXd Jt = Jh[k];
+      if (T.hand_dof_mask.size() == nv) {
+        Jt = Jh[k] * T.hand_dof_mask.asDiagonal();
+      }
+      add_task(Jt.topRows(3), a_task.head(3), P.w_hand);          // posizione
+      add_task(Jt.bottomRows(3), a_task.tail(3), P.w_hand_rot);   // orientamento
     }
   }
 

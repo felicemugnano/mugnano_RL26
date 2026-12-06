@@ -11,6 +11,8 @@ from launch_ros.substitutions import FindPackageShare
 from launch.conditions import IfCondition
 from launch.substitutions import EqualsSubstitution
 from launch_ros.parameter_descriptions import ParameterValue
+from launch.actions import ExecuteProcess, RegisterEventHandler
+from launch.event_handlers import OnProcessExit
 
 def generate_launch_description():
     # Percorso della cartella 'share' genitore per risolvere model://g1_description
@@ -76,7 +78,7 @@ def generate_launch_description():
         }]
     )
 
-    gz_spawn_entity = Node(
+    """gz_spawn_entity = Node(
         package='ros_gz_sim',
         executable='create',
         output='screen',
@@ -86,8 +88,33 @@ def generate_launch_description():
             '-allow_renaming', 'true',
             '-z', '0.777',
             '-x', '-8',
-            '-y', '-5',
+            '-y', '5',
         ]
+    )"""
+
+    gz_spawn_entity = Node(
+        package='ros_gz_sim',
+        executable='create',
+        output='screen',
+        arguments=[
+            '-topic', 'robot_description',
+            '-name', 'g1',
+            '-allow_renaming', 'true',
+            '-z', '0.777',
+            '-x', '-7.80',
+            '-y', '5',
+            '-Y', '3.14159'
+        ]
+    )
+
+    detach_at_spawn = RegisterEventHandler(
+        OnProcessExit(
+            target_action=gz_spawn_entity,
+            on_exit=[ExecuteProcess(
+                cmd=['ign', 'topic', '-t', '/g1/grasp/detach',
+                     '-m', 'ignition.msgs.Empty', '-p', ' '],
+                output='screen')]
+        )
     )
 
 
@@ -106,7 +133,7 @@ def generate_launch_description():
     # Ritarda lo spawn di 4 secondi per permettere a Gazebo di caricarsi completamente
     delayed_spawn = TimerAction(
         period=5.0,
-        actions=[gz_spawn_entity]
+        actions=[gz_spawn_entity,detach_at_spawn]
     )
 
 
@@ -165,7 +192,7 @@ def generate_launch_description():
             '/right_foot_ft@geometry_msgs/msg/Wrench@ignition.msgs.Wrench',
             '/robot_position@nav_msgs/msg/Odometry@ignition.msgs.Odometry',
 
-            # camera
+            # camera on the robot's face
             '/face_camera/image@sensor_msgs/msg/Image[ignition.msgs.Image',
             '/face_camera/depth_image@sensor_msgs/msg/Image[ignition.msgs.Image',
             '/face_camera/points@sensor_msgs/msg/PointCloud2[ignition.msgs.PointCloudPacked',
@@ -173,6 +200,15 @@ def generate_launch_description():
 
             '/lidar@sensor_msgs/msg/LaserScan[ignition.msgs.LaserScan',
             '/clock@rosgraph_msgs/msg/Clock[ignition.msgs.Clock',
+
+            # camera in the world
+            '/world/camera/image@sensor_msgs/msg/Image[ignition.msgs.Image',
+            '/world/camera/camera_info@sensor_msgs/msg/CameraInfo[ignition.msgs.CameraInfo',
+
+            #Joint detachable 
+            '/g1/grasp/attach@std_msgs/msg/Empty]ignition.msgs.Empty',
+            '/g1/grasp/detach@std_msgs/msg/Empty]ignition.msgs.Empty',
+            '/g1/grasp/state@std_msgs/msg/String[ignition.msgs.StringMsg',
         ],
 
         remappings=[
@@ -189,6 +225,69 @@ def generate_launch_description():
             ('/face_camera/camera_info', '/camera/camera_info'),
         ],)
 
+    aruco_node = Node(
+        package='aruco_ros',
+        executable='single',
+        name='aruco_single',
+        output='screen',
+        parameters=[{
+            'use_sim_time': True,
+            'image_is_rectified': False,       
+            'marker_size': 0.155,               
+            'marker_id': 25,                   
+            'reference_frame': 'odom',          # Vuoto = pubblica rispetto al frame della camera
+            'camera_frame': 'camera_optical',     # Nome del frame ottico della tua camera
+            'marker_frame': 'aruco_marker',    # Nome del frame TF pubblicato per il marker
+        }],
+        remappings=[
+            ('/camera_info', '/world/camera/camera_info'), 
+            ('/image', '/world/camera/image')          
+        ]
+    )
+
+    cam_tf = Node(
+        package='tf2_ros', executable='static_transform_publisher', name='tf_world_camera',
+        arguments=['--x', '-7.5', '--y', '5.0', '--z', '3.0',
+               '--roll', '0', '--pitch', '1.5707963', '--yaw', '0',
+               '--frame-id', 'odom', '--child-frame-id', 'camera_link'],
+        parameters=[{'use_sim_time': True}])
+
+    pi = 3.141592653589793
+    cam_optical_tf = Node(
+        package='tf2_ros', executable='static_transform_publisher', name='tf_world_camera_optical',
+        arguments=['--x', '0', '--y', '0', '--z', '0',
+                '--roll', str(-pi / 2), '--pitch', '0', '--yaw', str(-pi / 2),
+                '--frame-id', 'camera_link', '--child-frame-id', 'camera_optical'],
+        parameters=[{'use_sim_time': True}])
+
+    head_optical_tf = Node(
+    package='tf2_ros', executable='static_transform_publisher', name='tf_head_optical',
+    arguments=['--x', '0', '--y', '0', '--z', '0',
+               '--roll', str(-pi / 2), '--pitch', '0', '--yaw', str(-pi / 2),
+               '--frame-id', 'd435_link', '--child-frame-id', 'head_optical'],
+    parameters=[{'use_sim_time': True}])
+
+    aruco_node_2 = Node(
+        package='aruco_ros',
+        executable='single',
+        name='aruco_single_d435',
+        output='screen',
+        parameters=[{
+            'use_sim_time': True,
+            'image_is_rectified': False,       
+            'marker_size': 0.155,               
+            'marker_id': 25,                   
+            'reference_frame': 'odom',          # Vuoto = pubblica rispetto al frame della camera
+            'camera_frame': 'head_optical',     # Nome del frame ottico della tua camera
+            'marker_frame': 'aruco_marker',    # Nome del frame TF pubblicato per il marker
+        }],
+        remappings=[
+            ('/camera_info', '/camera/camera_info'), 
+            ('/image', '/camera/image')          
+        ]
+    )
+
+
 
     return LaunchDescription([
         set_ign_resource,
@@ -202,8 +301,13 @@ def generate_launch_description():
         spawn_effort,
         delayed_spawn,
         bridge_node,
+        aruco_node,
         spawn_position,
-        spawn_velocity
+        spawn_velocity,
+        cam_tf,
+        cam_optical_tf,
+        head_optical_tf,
+        aruco_node_2,
         
         
     ])

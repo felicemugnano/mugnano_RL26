@@ -26,6 +26,8 @@ struct QpParams
   double Kp_contact = 100.0, Kd_contact = 20.0;   // Baumgarte sui piedi a terra
   double Kp_swing = 300.0, Kd_swing = 35.0;       // inseguimento del piede in volo
   double Kp_hand = 100.0, Kd_hand = 20.0;         // inseguimento delle mani (smorzamento critico)
+  double Kp_hand_rot = 400.0;
+  double Kd_hand_rot = 40.0;  
   double a_c_max = 50.0;             // limite alla correzione sui piedi a terra [m/s^2, rad/s^2]
 
   // contatto
@@ -38,7 +40,7 @@ struct QpParams
   double y_min = -0.025, y_max = 0.025;
   double sole_d = 0.035;             // altezza dell'origine del frame sopra la suola [m]
   double a_hand_max = 10.0;          // limite all'accelerazione chiesta alla mano [m/s^2, rad/s^2]
-
+  double a_hand_max_rot = 120.0;          
   int max_iter = 200;
   int debug_mask = 0;                // DEBUG: bit 1=fmin, 2=attrito, 4=CoP, 8=yaw, 16=limiti coppia
 };
@@ -67,7 +69,7 @@ struct QpTargets
   std::vector<bool> hand_active;             // false = la mano segue solo la postura
   std::vector<Eigen::Vector3d> hand_vel;     // opzionale: velocita' lineare di riferimento
   std::vector<Eigen::Vector3d> hand_acc;     // opzionale: accelerazione lineare di riferimento
-  
+  Eigen::VectorXd hand_dof_mask; 
   
   Eigen::VectorXd tau_min, tau_max;  // size na, ordine Pinocchio
 };

@@ -10,15 +10,13 @@ find_package(ament_cmake REQUIRED)
 
 find_package(rosidl_default_generators REQUIRED)
 find_package(geometry_msgs REQUIRED)
-find_package(std_msgs REQUIRED)
 find_package(action_msgs REQUIRED)
 
 rosidl_generate_interfaces(${PROJECT_NAME}
-  "msg/Footstep.msg"
-  "msg/FootstepArray.msg"
-  "srv/PlanFootsteps.srv"
-  "action/WalkingFeedback.action"
-  DEPENDENCIES geometry_msgs std_msgs action_msgs
+  "action/DeliverPackage.action"
+  "action/GraspBox.action"
+  "action/ReleaseBox.action"
+  DEPENDENCIES geometry_msgs action_msgs
 )
 ament_export_dependencies(rosidl_default_runtime)
 

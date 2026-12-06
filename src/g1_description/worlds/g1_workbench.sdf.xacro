@@ -20,6 +20,26 @@
   </link>
 </xacro:macro>
 
+
+
+<xacro:macro name="obstacle" params="name x y yaw length height:=3 thickness:=0.2">
+  <link name="${name}">
+    <pose>${x} ${y} ${height/2} 0 0 ${yaw}</pose>
+    <visual name="visual">
+      <geometry><box><size>${length} ${thickness} ${height}</size></box></geometry>
+      <material>
+        <ambient>0.0 0.0 1.0 1</ambient>
+        <diffuse>0.0 0.0 1.0 1</diffuse>
+        <specular>0.1 0.1 0.1 1</specular>
+      </material>
+    </visual>
+    <collision name="collision">
+      <geometry><box><size>${length} ${thickness} ${height}</size></box></geometry>
+    </collision>
+  </link>
+</xacro:macro>
+
+
   <world name="workbench">
     <gravity>0 0 -9.81</gravity>
     
@@ -110,24 +130,24 @@
   <xacro:wall name="wall_int_y0_est"   x="-2" y="0" yaw="0"       length="4"/>
   <xacro:wall name="wall_int_x0_sud"   x="0"  y="2" yaw="${pi/2}" length="4"/>
   <xacro:wall name="wall_int_x0_nord"  x="0"  y="8" yaw="${pi/2}" length="4"/>
-  <xacro:wall name="obstacle_in_room_1"  x="3"  y="-5" yaw="0"      length="4" height="3" thickness="4"/>
-  <xacro:wall name="obstacle_in_room_2"  x="6"  y="5" yaw="0"       length="4" height="3" thickness="2"/>
-  <xacro:wall name="obstacle_in_room_3"  x="-9" y="5" yaw="${pi/2}" length="4" height="0.6" thickness="2"/>
+  <xacro:obstacle name="obstacle_in_room_1"  x="3"  y="-5" yaw="0"      length="4" height="3" thickness="4"/>
+  <xacro:obstacle name="obstacle_in_room_2"  x="6"  y="5" yaw="0"       length="4" height="3" thickness="2"/>
+  <xacro:obstacle name="obstacle_in_room_3"  x="-9" y="5" yaw="${pi/2}" length="4" height="0.6" thickness="2"/>
 </model>
 
 <!-- Scatola 0.1 m, dinamica, appoggiata sul tavolo -->
 <model name="modello_scatola">
-  <pose>-8.15 5 0.75 0 0 0</pose>   <!-- 0.75 (piano) + 0.05 (metà scatola) + 1 mm -->
+  <pose>-8.1 5 0.701 0 0 0</pose>   <!-- 0.75 (piano) + 0.05 (metà scatola) + 1 mm -->
   <link name="scatola">
     <inertial>
-      <mass>0.5</mass>
+      <mass>0.05</mass>
       <inertia>
-        <ixx>0.0075</ixx><iyy>0.0075</iyy><izz>0.0075</izz>
+        <ixx>0.000333</ixx><iyy>0.000333</iyy><izz>0.000333</izz>
         <ixy>0</ixy><ixz>0</ixz><iyz>0</iyz>
       </inertia>
     </inertial>
     <visual name="visual">
-      <geometry><box><size>0.3 0.3 0.3</size></box></geometry>
+      <geometry><box><size>0.2 0.2 0.2</size></box></geometry>
       <material>
         <ambient>1.0 0.0 0.0 1</ambient>
         <diffuse>1.0 0.0 0.0 1</diffuse>
@@ -135,20 +155,63 @@
       </material>
     </visual>
     <collision name="collision">
-      <geometry><box><size>0.3 0.3 0.3</size></box></geometry>
+      <geometry><box><size>0.12 0.12 0.12</size></box></geometry>
     </collision>
   </link>
 
   <include>
-      <uri>model://aruco_marker_20</uri>
-      <name>aruco_marker_20</name>
-      <pose>0 0 0.151 0 0 0</pose>
+      <uri>model://aruco_marker_25</uri>
+      <name>aruco_marker_25</name>
+      <pose>0 0 0.101 0 0 0</pose>
   </include>
 
   <joint name="attach_marker_to_box" type="fixed">
     <parent>scatola</parent>
-    <child>aruco_marker_20::link</child>
+    <child>aruco_marker_25::link</child>
   </joint>
+</model>
+
+
+
+<model name="world_camera">
+    <static>true</static>
+
+    <pose>-7.5 5 3.0 0 1.5707963 0</pose>
+
+    <link name="camera_link">
+      <!--box grafico-->
+      <visual name="camera_body">
+            <geometry>
+                <box>
+                    <size>0.15 0.10 0.08</size>
+                </box>
+            </geometry>
+
+            <material>
+                <ambient>0.1 0.1 0.1 1</ambient>
+                <diffuse>0.1 0.1 0.1 1</diffuse>
+            </material>
+        </visual>
+        <!--implementazione del sensore-->
+        <sensor name="camera_sensor" type="camera">
+            <always_on>true</always_on>
+            <update_rate>30</update_rate>
+            <visualize>true</visualize>
+
+            <topic>/world/camera/image</topic>
+
+            <camera>
+                <horizontal_fov>1.047</horizontal_fov>
+
+                <image>
+                    <width>1280</width>
+                    <height>960</height>
+                    <format>R8G8B8</format>
+                </image>
+            </camera>
+        </sensor>
+
+    </link>
 </model>
 
 

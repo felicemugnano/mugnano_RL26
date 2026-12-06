@@ -1,0 +1,9 @@
+# --- goal ---
+float64 lower_height                    # [m] di quanto abbassare il pacco prima di staccarlo
+---
+# --- result ---
+bool success
+string message
+---
+# --- feedback ---
+string phase

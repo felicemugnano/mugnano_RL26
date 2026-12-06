@@ -18,10 +18,7 @@
 #include "MyQp.hpp"
 #include "Walker.hpp"
 #include "HandTrajectory.hpp"
-#include "g1_msgs_for_walk/msg/footstep.hpp"
-#include "g1_msgs_for_walk/msg/footstep_array.hpp"
-#include "g1_msgs_for_walk/srv/plan_footsteps.hpp"
-#include "g1_msgs_for_walk/action/walking_feedback.hpp"
+#include "GraspServer.hpp"
 
 using namespace pinocchio_controller;
 using FloatArray = std_msgs::msg::Float64MultiArray;
@@ -93,8 +90,9 @@ public:
       "right_wrist_yaw_joint"};
 
     const std::vector<std::string> frame_names = {
-      "left_ankle_roll_link", "right_ankle_roll_link", "left_wrist_yaw_link", "right_wrist_yaw_link","left_rubber_hand", "right_rubber_hand"};
-
+      "left_ankle_roll_link", "right_ankle_roll_link", "left_wrist_yaw_link", "right_wrist_yaw_link",
+      "left_rubber_hand", "right_rubber_hand", "right_elbow_link"};
+    
     // robot_description: nodo ausiliario separato, cosi' non serve shared_ptr(this)
     auto helper = std::make_shared<rclcpp::Node>("pinocchio_param_helper");
     auto client = std::make_shared<rclcpp::SyncParametersClient>(helper, "robot_state_publisher");
@@ -165,6 +163,11 @@ public:
         const size_t i = static_cast<size_t>(std::distance(joint_names_.begin(), it));
         right_arm_idx_.push_back(robot_.ctrlToV()[i] - 6);
         arm_ctrl_idx_.push_back(static_cast<int>(i));
+        arm_post_idx_.push_back(robot_.ctrlToV()[i] - 6);
+        if (name.find("wrist") != std::string::npos) {
+          wrist_ctrl_idx_.push_back(static_cast<int>(i));
+          wrist_post_idx_.push_back(robot_.ctrlToV()[i] - 6);
+        }
       }
     }
 
@@ -174,6 +177,22 @@ public:
         const size_t i = static_cast<size_t>(std::distance(joint_names_.begin(), it));
         left_arm_idx_.push_back(robot_.ctrlToV()[i] - 6);
         arm_ctrl_idx_.push_back(static_cast<int>(i));
+        arm_post_idx_.push_back(robot_.ctrlToV()[i] - 6);
+        if (name.find("wrist") != std::string::npos) {
+          wrist_ctrl_idx_.push_back(static_cast<int>(i));
+          wrist_post_idx_.push_back(robot_.ctrlToV()[i] - 6);
+        }
+      }
+    }
+
+    hand_dof_mask_ = Eigen::VectorXd::Zero(robot_.nv());
+    for (int idx : left_arm_idx_) {hand_dof_mask_(idx + 6) = 1.0;}
+    for (int idx : right_arm_idx_) {hand_dof_mask_(idx + 6) = 1.0;}
+    for (const char * w : {"waist_yaw_joint", "waist_roll_joint", "waist_pitch_joint"}) {
+      const auto it = std::find(joint_names_.begin(), joint_names_.end(), w);
+      if (it != joint_names_.end()) {
+        const size_t i = static_cast<size_t>(std::distance(joint_names_.begin(), it));
+        hand_dof_mask_(robot_.ctrlToV()[i]) = 1.0;
       }
     }
 
@@ -245,10 +264,39 @@ public:
     if (cmd_interface_ == "position") {topic = "/position_controller/commands";}
     if (cmd_interface_ == "velocity") {topic = "/velocity_controller/commands";}
     cmd_pub_ = create_publisher<FloatArray>(topic, 10);
+    
+
+    GraspHooks hooks;
+    hooks.move_hand = std::bind(&G1PubSub::startHandMove, this,
+      std::placeholders::_1, std::placeholders::_2, std::placeholders::_3,
+      std::placeholders::_4, std::placeholders::_5);
+    hooks.lock_arms = [this]() {
+        for (int i : arm_ctrl_idx_) {q_cmd_[i] = q_joints_[i];}
+        hand_move_active_[0] = false;
+        hand_move_active_[1] = false;
+        arms_locked_ = true;
+      };
+    hooks.unlock_arms = [this]() {arms_locked_ = false;};
+    hooks.set_hand_rot_weight = [this](double w) {qp_.params.w_hand_rot = w;};
+    hooks.lock_wrists = [this]() {
+        for (int i : wrist_ctrl_idx_) {q_cmd_[i] = q_joints_[i];}
+        for (int p : wrist_post_idx_) {hand_dof_mask_(p + 6) = 0.0;}   // il task mani non li usa piu'
+        wrists_locked_ = true;
+      };
+    hooks.unlock_wrists = [this]() {
+        for (int p : wrist_post_idx_) {hand_dof_mask_(p + 6) = 1.0;}
+        wrists_locked_ = false;
+      };
+    grasp_ = std::make_unique<GraspServer>(this, robot_, hands_, hooks);
 
     timer_ = create_wall_timer(2ms, std::bind(&G1PubSub::control_loop, this));
     RCLCPP_INFO(get_logger(), "Nodo pronto, attendo /joint_states ...");
+
+    
   }
+
+  
+    
 
 private:
   void joint_state_callback(const sensor_msgs::msg::JointState & msg)
@@ -432,7 +480,7 @@ private:
       }
       t_last_ = t;
       VelocityCommand c = cmd_;
-      if (t - cmd_stamp_ > cmd_timeout_) {
+      if (t - cmd_stamp_ > cmd_timeout_ || grasp_->busy()) {
         c = VelocityCommand();
       }
       walk_.setCommand(c);
@@ -450,34 +498,14 @@ private:
 
 
       const pinocchio::SE3 oMp = planFrame(T);
+      const Eigen::Matrix3d Rb_yaw = base_quat_.toRotationMatrix();
+      grasp_->update(t, oMp, base_pos_, std::atan2(Rb_yaw(1, 0), Rb_yaw(0, 0)));
 
-      // --- TEST: avvio il movimento di entrambe le mani una volta sola ---
-      if (!arms_locked_ && !hand_move_active_[0] && !hand_move_active_[1] && t > 5.0) {
-        const pinocchio::SE3 pMo = oMp.inverse();
-        pinocchio::SE3 goal_l = pMo * robot_.framePlacement(hands_[0]);
-        pinocchio::SE3 goal_r = pMo * robot_.framePlacement(hands_[1]);
-        goal_l.translation().x() += 0.1;
-        goal_l.translation().z() += 0.1;
-        goal_r.translation().x() += 0.1;
-        goal_r.translation().z() += 0.1;
-        startHandMove(0, goal_l, 3.0, t, oMp);
-        startHandMove(1, goal_r, 3.0, t, oMp);
-      }
-
-      // movimento finito: blocco le braccia negli angoli attuali e spengo il task cartesiano
-      if (!arms_locked_ && hand_move_active_[0] && hand_move_active_[1] &&
-        t - hand_t0_[0] > hand_T_[0] + 0.5 && t - hand_t0_[1] > hand_T_[1] + 0.5)
-      {
-        for (int i : arm_ctrl_idx_) {q_cmd_[i] = q_joints_[i];}
-        hand_move_active_[0] = false;
-        hand_move_active_[1] = false;
-        arms_locked_ = true;
-        RCLCPP_INFO(get_logger(), "braccia bloccate in spazio giunti");
-      }
 
       // --- task delle mani ---
       if (hand_move_active_[0] || hand_move_active_[1]) {
         T.hand_ref.resize(2);
+        T.hand_dof_mask = hand_dof_mask_;
         T.hand_active.resize(2);
         T.hand_vel.resize(2);
         T.hand_acc.resize(2);
@@ -499,10 +527,24 @@ private:
           }
         }
         if (hand_move_active_[0]) {
-          for (int idx : left_arm_idx_) {T.w_posture(idx) = 0.05;}
+          for (int idx : left_arm_idx_) {
+            T.w_posture(idx) = 0.05;
+            T.ddq_posture(idx) = -Kd_acc_ * robot_.v()(idx + 6);   // solo smorzamento
+          }
         }
         if (hand_move_active_[1]) {
-          for (int idx : right_arm_idx_) {T.w_posture(idx) = 0.05;}
+          for (int idx : right_arm_idx_) {
+            T.w_posture(idx) = 0.05;
+            T.ddq_posture(idx) = -Kd_acc_ * robot_.v()(idx + 6);   // solo smorzamento
+          }
+        }
+        if (wrists_locked_) {
+          for (size_t j = 0; j < wrist_post_idx_.size(); ++j) {
+            const int p = wrist_post_idx_[j];
+            const int i = wrist_ctrl_idx_[j];
+            T.w_posture(p) = 1.0;
+            T.ddq_posture(p) = Kp_wrist_ * (q_cmd_[i] - q_joints_[i]) - Kd_wrist_ * dq_joints_[i];
+          }
         }
         const double err_l = 1000.0 *
           (robot_.framePlacement(hands_[0]).translation() - T.hand_ref[0].translation()).norm();
@@ -512,7 +554,31 @@ private:
         RCLCPP_INFO_THROTTLE(get_logger(), *get_clock(), 500,
           "mani sx=%.1f dx=%.1f mm | errore CoM x=%.1f y=%.1f mm",
           err_l, err_r, 1000.0 * com_err.x(), 1000.0 * com_err.y());
-                double lx = 0.0, ly = 0.0, rx = 0.0, ry = 0.0;
+      }
+
+      // --- braccia bloccate dopo il sollevamento ---
+      // fuori dal blocco delle mani: lock_arms spegne i task mano, e con loro il blocco dei polsi.
+      // Qui tengo FERMI gli angoli di spalla, gomito e polso con un PD rigido e peso alto,
+      // cosi' la scatola (saldata all'avambraccio) resta ferma rispetto al busto.
+      if (arms_locked_) {
+        double err_max = 0.0;
+        for (size_t j = 0; j < arm_ctrl_idx_.size(); ++j) {
+          const int i = arm_ctrl_idx_[j];
+          const int p = arm_post_idx_[j];
+          T.w_posture(p) = 10.0;
+          T.ddq_posture(p) = Kp_arm_hold_ * (q_cmd_[i] - q_joints_[i]) - Kd_arm_hold_ * dq_joints_[i];
+          const double e = std::abs(q_cmd_[i] - q_joints_[i]);
+          if (e > err_max) {
+            err_max = e;
+          }
+        }
+        RCLCPP_INFO_THROTTLE(get_logger(), *get_clock(), 500,
+          "braccia bloccate: errore giunti max %.2f deg", err_max * 180.0 / M_PI);
+      }
+
+      // log dei piedi durante presa e trasporto
+      if (hand_move_active_[0] || hand_move_active_[1] || arms_locked_) {
+        double lx = 0.0, ly = 0.0, rx = 0.0, ry = 0.0;
         const bool okL = Center_of_Pressure_Ankle(0, qp_.params.sole_d, lx, ly);
         const bool okR = Center_of_Pressure_Ankle(1, qp_.params.sole_d, rx, ry);
         const Eigen::Matrix3d Rb = robot_.baseRotation();
@@ -520,7 +586,6 @@ private:
         RCLCPP_INFO_THROTTLE(get_logger(), *get_clock(), 100,
           "piedi: CoP L x=%.3f(%d) R x=%.3f(%d) | fz L=%.0f R=%.0f | beccheggio bacino=%.1f deg",
           lx, okL, rx, okR, foot_force_[0].z(), foot_force_[1].z(), pitch * 180.0 / M_PI);
-        
       }
 
       static double t_log = 0.0;
@@ -680,11 +745,20 @@ private:
   bool hand_move_active_[2] = {false, false};
   pinocchio::SE3 init_hand_pose_;
   pinocchio::FrameIndex right_hand_id_{0};
+  std::unique_ptr<GraspServer> grasp_;
+  Eigen::VectorXd hand_dof_mask_;
+  
 
   // Locking mani
   std::vector<int> arm_ctrl_idx_;      // indici di controllo (ordine joint_names_) di entrambe le braccia
   bool arms_locked_{false};
-  
+  std::vector<int> wrist_ctrl_idx_;    // indici di controllo (ordine joint_names_) dei 6 polsi
+  std::vector<int> wrist_post_idx_;    // indici di postura (ctrlToV - 6) dei 6 polsi
+  bool wrists_locked_{false};
+  double Kp_wrist_{400.0}, Kd_wrist_{40.0};   // polsi bloccati: piu' rigidi della postura normale
+  std::vector<int> arm_post_idx_;
+  double Kp_arm_hold_{400.0};
+  double Kd_arm_hold_{40.0};
 
   // Parametri di controllo
   double Kp_acc_{100.0}, Kd_acc_{20.0};

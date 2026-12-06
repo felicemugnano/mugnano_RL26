@@ -61,6 +61,17 @@ def generate_launch_description():
         executable='pinocchio_controller_node',
         output="screen",
         parameters=[{'use_sim_time': use_sim_time}], )
+    
+    delivery = Node(
+    package='pinocchio_controller', executable='delivery_manager', output='screen',
+    parameters=[{'use_sim_time': True,
+                 'box_size_x': 0.2,          # dimensioni del pacco (mondo)
+                 'approach_offset_x': 1.0,     # lato da cui avvicinarsi al pacco (mondo)
+                 'approach_offset_y': 0.0,
+                 'use_grasp': False}])         # presa e rilascio simulati per ora
+
+
+
 
     return LaunchDescription(
         [
@@ -70,5 +81,7 @@ def generate_launch_description():
             nav2_bringup_launch,
             pinocchio_controller_node,
             rviz_node,
+            delivery,
+            
         ]
     )
