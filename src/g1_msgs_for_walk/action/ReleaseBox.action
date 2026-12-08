@@ -1,9 +1,7 @@
-# --- goal ---
-float64 lower_height                    # [m] di quanto abbassare il pacco prima di staccarlo
+# Rilascio del pacco tenuto dal robot (agganciato con GraspBox)
+float64 lower_dz    # di quanto abbassare il pacco prima di staccarlo [m] (0 = lo stacca dove si trova)
 ---
-# --- result ---
 bool success
 string message
 ---
-# --- feedback ---
 string phase

@@ -98,12 +98,13 @@
 
   <gazebo>
     <plugin filename="ignition-gazebo-detachable-joint-system" name="ignition::gazebo::systems::DetachableJoint">
-      <parent_link>right_elbow_link</parent_link>
+      <parent_link>right_wrist_yaw_link</parent_link>
       <child_model>modello_scatola</child_model>
       <child_link>scatola</child_link>
       <detach_topic>/g1/grasp/detach</detach_topic>
       <attach_topic>/g1/grasp/attach</attach_topic>
       <output_topic>/g1/grasp/state</output_topic>
+      <initial_attach>false</initial_attach>
     </plugin>
   </gazebo>
 

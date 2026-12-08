@@ -22,14 +22,14 @@
 
 
 
-<xacro:macro name="obstacle" params="name x y yaw length height:=3 thickness:=0.2">
+<xacro:macro name="obstacle" params="name x y yaw length height:=3 thickness:=0.2 rgba_color:='0.0 0.0 1.0 1'">
   <link name="${name}">
     <pose>${x} ${y} ${height/2} 0 0 ${yaw}</pose>
     <visual name="visual">
       <geometry><box><size>${length} ${thickness} ${height}</size></box></geometry>
       <material>
-        <ambient>0.0 0.0 1.0 1</ambient>
-        <diffuse>0.0 0.0 1.0 1</diffuse>
+        <ambient>${rgba_color}</ambient>
+        <diffuse>${rgba_color}</diffuse>
         <specular>0.1 0.1 0.1 1</specular>
       </material>
     </visual>
@@ -130,9 +130,10 @@
   <xacro:wall name="wall_int_y0_est"   x="-2" y="0" yaw="0"       length="4"/>
   <xacro:wall name="wall_int_x0_sud"   x="0"  y="2" yaw="${pi/2}" length="4"/>
   <xacro:wall name="wall_int_x0_nord"  x="0"  y="8" yaw="${pi/2}" length="4"/>
-  <xacro:obstacle name="obstacle_in_room_1"  x="3"  y="-5" yaw="0"      length="4" height="3" thickness="4"/>
-  <xacro:obstacle name="obstacle_in_room_2"  x="6"  y="5" yaw="0"       length="4" height="3" thickness="2"/>
-  <xacro:obstacle name="obstacle_in_room_3"  x="-9" y="5" yaw="${pi/2}" length="4" height="0.6" thickness="2"/>
+  <xacro:obstacle name="obstacle_in_room_1"  x="3"  y="-5" yaw="0"      length="4" height="3" thickness="4" />
+  <xacro:obstacle name="obstacle_in_room_2"  x="6"  y="5" yaw="0"       length="4" height="3" thickness="2" rgba_color="0.6 0.1 0.8 1.0"/>
+  <xacro:obstacle name="obstacle_in_room_3"  x="-9" y="5" yaw="${pi/2}" length="4" height="0.6" thickness="2" rgba_color="0.1 0.8 0.2 1.0"/>
+  <xacro:obstacle name="obstacle_in_room_4"  x="-1" y="9" yaw="0" length="2" height="0.6" thickness="2" rgba_color="1.0 0.45 0.0 1.0"/>
 </model>
 
 <!-- Scatola 0.1 m, dinamica, appoggiata sul tavolo -->
@@ -155,7 +156,7 @@
       </material>
     </visual>
     <collision name="collision">
-      <geometry><box><size>0.12 0.12 0.12</size></box></geometry>
+      <geometry><box><size>0.2 0.2 0.2</size></box></geometry>
     </collision>
   </link>
 

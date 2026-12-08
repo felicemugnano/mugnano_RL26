@@ -78,20 +78,6 @@ def generate_launch_description():
         }]
     )
 
-    """gz_spawn_entity = Node(
-        package='ros_gz_sim',
-        executable='create',
-        output='screen',
-        arguments=[
-            '-topic', 'robot_description',
-            '-name', 'g1',
-            '-allow_renaming', 'true',
-            '-z', '0.777',
-            '-x', '-8',
-            '-y', '5',
-        ]
-    )"""
-
     gz_spawn_entity = Node(
         package='ros_gz_sim',
         executable='create',
@@ -101,11 +87,26 @@ def generate_launch_description():
             '-name', 'g1',
             '-allow_renaming', 'true',
             '-z', '0.777',
-            '-x', '-7.80',
+            '-x', '-8',
+            '-y', '-5',
+        ]
+    )
+
+
+    """gz_spawn_entity = Node(
+        package='ros_gz_sim',
+        executable='create',
+        output='screen',
+        arguments=[
+            '-topic', 'robot_description',
+            '-name', 'g1',
+            '-allow_renaming', 'true',
+            '-z', '0.777',
+            '-x', '-5',
             '-y', '5',
             '-Y', '3.14159'
         ]
-    )
+    )"""
 
     detach_at_spawn = RegisterEventHandler(
         OnProcessExit(
@@ -235,7 +236,7 @@ def generate_launch_description():
             'image_is_rectified': False,       
             'marker_size': 0.155,               
             'marker_id': 25,                   
-            'reference_frame': 'odom',          # Vuoto = pubblica rispetto al frame della camera
+            'reference_frame':'map',          # Vuoto = pubblica rispetto al frame della camera
             'camera_frame': 'camera_optical',     # Nome del frame ottico della tua camera
             'marker_frame': 'aruco_marker',    # Nome del frame TF pubblicato per il marker
         }],
@@ -279,7 +280,7 @@ def generate_launch_description():
             'marker_id': 25,                   
             'reference_frame': 'odom',          # Vuoto = pubblica rispetto al frame della camera
             'camera_frame': 'head_optical',     # Nome del frame ottico della tua camera
-            'marker_frame': 'aruco_marker',    # Nome del frame TF pubblicato per il marker
+            'marker_frame': 'aruco_marker_in_odom',    # Nome del frame TF pubblicato per il marker
         }],
         remappings=[
             ('/camera_info', '/camera/camera_info'), 

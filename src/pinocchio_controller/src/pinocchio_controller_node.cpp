@@ -186,9 +186,10 @@ public:
     }
 
     hand_dof_mask_ = Eigen::VectorXd::Zero(robot_.nv());
+    //for (int i = 0; i < 6; ++i) {hand_dof_mask_(i) = 1.0;}
     for (int idx : left_arm_idx_) {hand_dof_mask_(idx + 6) = 1.0;}
     for (int idx : right_arm_idx_) {hand_dof_mask_(idx + 6) = 1.0;}
-    for (const char * w : {"waist_yaw_joint", "waist_roll_joint", "waist_pitch_joint"}) {
+    for (const char * w : {/*"waist_yaw_joint", "waist_roll_joint", */"waist_pitch_joint"}) {
       const auto it = std::find(joint_names_.begin(), joint_names_.end(), w);
       if (it != joint_names_.end()) {
         const size_t i = static_cast<size_t>(std::distance(joint_names_.begin(), it));
@@ -279,8 +280,12 @@ public:
     hooks.unlock_arms = [this]() {arms_locked_ = false;};
     hooks.set_hand_rot_weight = [this](double w) {qp_.params.w_hand_rot = w;};
     hooks.lock_wrists = [this]() {
-        for (int i : wrist_ctrl_idx_) {q_cmd_[i] = q_joints_[i];}
-        for (int p : wrist_post_idx_) {hand_dof_mask_(p + 6) = 0.0;}   // il task mani non li usa piu'
+        // solo i polsi del braccio DESTRO (i primi 3): la scatola e' sul braccio dx,
+        // la mano sx resta libera di orientarsi e non sovravincola il QP
+        for (size_t j = 0; j < 3; ++j) {
+          q_cmd_[wrist_ctrl_idx_[j]] = q_joints_[wrist_ctrl_idx_[j]];
+          hand_dof_mask_(wrist_post_idx_[j] + 6) = 0.0;
+        }
         wrists_locked_ = true;
       };
     hooks.unlock_wrists = [this]() {
@@ -539,10 +544,10 @@ private:
           }
         }
         if (wrists_locked_) {
-          for (size_t j = 0; j < wrist_post_idx_.size(); ++j) {
+          for (size_t j = 0; j < 3; ++j) { 
             const int p = wrist_post_idx_[j];
             const int i = wrist_ctrl_idx_[j];
-            T.w_posture(p) = 1.0;
+            T.w_posture(p) = 20.0;
             T.ddq_posture(p) = Kp_wrist_ * (q_cmd_[i] - q_joints_[i]) - Kd_wrist_ * dq_joints_[i];
           }
         }

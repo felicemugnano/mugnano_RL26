@@ -1,6 +1,0 @@
-Invoking command in '/home/user/ros2_ws/src/build/g1_msgs_for_walk': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/opt/ros/humble /usr/bin/cmake /home/user/ros2_ws/src/g1_msgs_for_walk -DCMAKE_INSTALL_PREFIX=/home/user/ros2_ws/src/install/g1_msgs_for_walk
-Invoked command in '/home/user/ros2_ws/src/build/g1_msgs_for_walk' returned '0': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/opt/ros/humble /usr/bin/cmake /home/user/ros2_ws/src/g1_msgs_for_walk -DCMAKE_INSTALL_PREFIX=/home/user/ros2_ws/src/install/g1_msgs_for_walk
-Invoking command in '/home/user/ros2_ws/src/build/g1_msgs_for_walk': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/opt/ros/humble /usr/bin/cmake --build /home/user/ros2_ws/src/build/g1_msgs_for_walk -- -j20 -l20
-Invoked command in '/home/user/ros2_ws/src/build/g1_msgs_for_walk' returned '0': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/opt/ros/humble /usr/bin/cmake --build /home/user/ros2_ws/src/build/g1_msgs_for_walk -- -j20 -l20
-Invoking command in '/home/user/ros2_ws/src/build/g1_msgs_for_walk': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/opt/ros/humble /usr/bin/cmake --install /home/user/ros2_ws/src/build/g1_msgs_for_walk
-Invoked command in '/home/user/ros2_ws/src/build/g1_msgs_for_walk' returned '0': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/opt/ros/humble /usr/bin/cmake --install /home/user/ros2_ws/src/build/g1_msgs_for_walk
