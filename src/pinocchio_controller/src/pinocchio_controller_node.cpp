@@ -556,6 +556,19 @@ private:
         const double err_r = 1000.0 *
           (robot_.framePlacement(hands_[1]).translation() - T.hand_ref[1].translation()).norm();
         const Eigen::Vector3d com_err = robot_.comPos() - T.com_ref;
+                // DEBUG: giunti e coppie del braccio destro durante i movimenti delle mani
+        if (hand_move_active_[1] && t - t_dbg_arm_ > 0.2) {
+          t_dbg_arm_ = t;
+          RCLCPP_INFO(get_logger(),
+            "braccio dx q[deg]: sp %.0f %.0f %.0f | gom %.0f | polso %.0f %.0f %.0f | vita_p %.0f",
+            q_joints_[22] * 57.2958, q_joints_[23] * 57.2958, q_joints_[24] * 57.2958,
+            q_joints_[25] * 57.2958, q_joints_[26] * 57.2958, q_joints_[27] * 57.2958,
+            q_joints_[28] * 57.2958, q_joints_[14] * 57.2958);
+          RCLCPP_INFO(get_logger(),
+            "braccio dx tau[Nm]: sp %.1f %.1f %.1f | gom %.1f | polso %.1f %.1f %.1f",
+            tau_last_[22], tau_last_[23], tau_last_[24], tau_last_[25],
+            tau_last_[26], tau_last_[27], tau_last_[28]);
+        }
         /*RCLCPP_INFO_THROTTLE(get_logger(), *get_clock(), 500,
           "mani sx=%.1f dx=%.1f mm | errore CoM x=%.1f y=%.1f mm",
           err_l, err_r, 1000.0 * com_err.x(), 1000.0 * com_err.y());*/
@@ -752,6 +765,9 @@ private:
   pinocchio::FrameIndex right_hand_id_{0};
   std::unique_ptr<GraspServer> grasp_;
   Eigen::VectorXd hand_dof_mask_;
+
+  // Debug
+  double t_dbg_arm_{0.0};
   
 
   // Locking mani

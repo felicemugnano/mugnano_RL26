@@ -5,10 +5,11 @@
       <inertial>
         <mass>0.5</mass>
         <inertia>
-          <ixx>0.0033</ixx><iyy>0.0033</iyy><izz>0.0033</izz>
+          <ixx>0.00333</ixx><iyy>0.00333</iyy><izz>0.00333</izz>
           <ixy>0</ixy><ixz>0</ixz><iyz>0</iyz>
         </inertia>
       </inertial>
+
       <visual name="visual">
         <geometry><box><size>0.2 0.2 0.2</size></box></geometry>
         <material>
@@ -17,7 +18,22 @@
           <specular>0.1 0.1 0.1 1</specular>
         </material>
       </visual>
-      <!-- collision stretta lungo y: spazio per le mani senza toccare il pacco saldato -->
+
+      <!-- marker ArUco sulla faccia superiore: solo grafica, nessuna massa -->
+      <visual name="marker_visual">
+        <pose>0 0 0.101 0 0 0</pose>
+        <geometry>
+          <plane><normal>0 0 1</normal><size>0.2 0.2</size></plane>
+        </geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <specular>0 0 0 1</specular>
+          <pbr><metal>
+            <albedo_map>model://aruco_marker_25/materials/textures/aruco_25.png</albedo_map>
+          </metal></pbr>
+        </material>
+      </visual>
+
       <collision name="collision">
         <geometry><box><size>0.2 0.12 0.2</size></box></geometry>
         <surface>
@@ -25,16 +41,5 @@
         </surface>
       </collision>
     </link>
-
-    <include>
-      <uri>model://aruco_marker_25</uri>
-      <name>aruco_marker_25</name>
-      <pose>0 0 0.101 0 0 0</pose>
-    </include>
-
-    <joint name="attach_marker_to_box" type="fixed">
-      <parent>scatola</parent>
-      <child>aruco_marker_25::link</child>
-    </joint>
   </model>
 </sdf>

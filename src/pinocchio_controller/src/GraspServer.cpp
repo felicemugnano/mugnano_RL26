@@ -571,7 +571,7 @@ void GraspServer::update(
       hooks_.move_hand(1, pMo * oMr, 0.5, t, oMp);
       hooks_.move_hand(0, pMo * oMl, 0.5, t, oMp);
       
-      hooks_.set_hand_rot_weight(80.0);
+      //hooks_.set_hand_rot_weight(80.0);
       setPhase(Phase::LOAD);
     } else if (t - phase_t0_ > 3.0) {
       end(false, false, "aggancio non confermato (stato: '" + detachable_state_ + "')", t, oMp);
