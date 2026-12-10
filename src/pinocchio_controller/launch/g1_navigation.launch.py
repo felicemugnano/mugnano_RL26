@@ -65,7 +65,8 @@ def generate_launch_description():
     delivery = Node(
     package='pinocchio_controller', executable='delivery_manager', output='screen',
     parameters=[{'use_sim_time': True,
-                 'box_size_x': 0.2,          # dimensioni del pacco (mondo)
+                 'box_size_x': 0.2,
+                 'box_mass': 0.5,
                  'approach_offset_x': 0.7,     # lato da cui avvicinarsi al pacco (mondo)
                  'approach_offset_y': 0.0,
                  'use_grasp': True}])         # presa e rilascio simulati per ora

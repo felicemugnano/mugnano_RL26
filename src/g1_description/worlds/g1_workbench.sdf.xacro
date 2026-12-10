@@ -1,6 +1,9 @@
 <?xml version="1.0" ?>
 <sdf version="1.8" xmlns:xacro="http://ros.org/wiki/xacro">
-
+<xacro:arg name="box_x" default="-8.1"/>
+<xacro:arg name="box_y" default="5.0"/>
+<xacro:property name="bx" value="$(arg box_x)"/>
+<xacro:property name="by" value="$(arg box_y)"/>
 
 
 <xacro:macro name="wall" params="name x y yaw length height:=3 thickness:=0.2">
@@ -135,43 +138,6 @@
   <xacro:obstacle name="obstacle_in_room_3"  x="-9" y="5" yaw="${pi/2}" length="4" height="0.6" thickness="2" rgba_color="0.1 0.8 0.2 1.0"/>
   <xacro:obstacle name="obstacle_in_room_4"  x="-1" y="9" yaw="0" length="2" height="0.6" thickness="2" rgba_color="1.0 0.45 0.0 1.0"/>
 </model>
-
-<!-- Scatola 0.1 m, dinamica, appoggiata sul tavolo -->
-<model name="modello_scatola">
-  <pose>-8.1 5 0.701 0 0 0</pose>   <!-- 0.75 (piano) + 0.05 (metà scatola) + 1 mm -->
-  <link name="scatola">
-    <inertial>
-      <mass>0.05</mass>
-      <inertia>
-        <ixx>0.000333</ixx><iyy>0.000333</iyy><izz>0.000333</izz>
-        <ixy>0</ixy><ixz>0</ixz><iyz>0</iyz>
-      </inertia>
-    </inertial>
-    <visual name="visual">
-      <geometry><box><size>0.2 0.2 0.2</size></box></geometry>
-      <material>
-        <ambient>1.0 0.0 0.0 1</ambient>
-        <diffuse>1.0 0.0 0.0 1</diffuse>
-        <specular>0.1 0.1 0.1 1</specular>
-      </material>
-    </visual>
-    <collision name="collision">
-      <geometry><box><size>0.2 0.2 0.2</size></box></geometry>
-    </collision>
-  </link>
-
-  <include>
-      <uri>model://aruco_marker_25</uri>
-      <name>aruco_marker_25</name>
-      <pose>0 0 0.101 0 0 0</pose>
-  </include>
-
-  <joint name="attach_marker_to_box" type="fixed">
-    <parent>scatola</parent>
-    <child>aruco_marker_25::link</child>
-  </joint>
-</model>
-
 
 
 <model name="world_camera">

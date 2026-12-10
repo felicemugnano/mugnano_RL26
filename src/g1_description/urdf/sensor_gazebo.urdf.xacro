@@ -64,8 +64,8 @@
           <height>480</height>
         </image>
         <clip>
-          <near>0.2</near>
-          <far>5.0</far>
+          <near>0.4</near>
+          <far>3.0</far>
         </clip>
       </camera>
     </sensor>

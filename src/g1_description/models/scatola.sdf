@@ -1,0 +1,40 @@
+<?xml version="1.0" ?>
+<sdf version="1.8">
+  <model name="modello_scatola">
+    <link name="scatola">
+      <inertial>
+        <mass>0.5</mass>
+        <inertia>
+          <ixx>0.0033</ixx><iyy>0.0033</iyy><izz>0.0033</izz>
+          <ixy>0</ixy><ixz>0</ixz><iyz>0</iyz>
+        </inertia>
+      </inertial>
+      <visual name="visual">
+        <geometry><box><size>0.2 0.2 0.2</size></box></geometry>
+        <material>
+          <ambient>1.0 0.0 0.0 1</ambient>
+          <diffuse>1.0 0.0 0.0 1</diffuse>
+          <specular>0.1 0.1 0.1 1</specular>
+        </material>
+      </visual>
+      <!-- collision stretta lungo y: spazio per le mani senza toccare il pacco saldato -->
+      <collision name="collision">
+        <geometry><box><size>0.2 0.12 0.2</size></box></geometry>
+        <surface>
+          <friction><ode><mu>0.8</mu><mu2>0.8</mu2></ode></friction>
+        </surface>
+      </collision>
+    </link>
+
+    <include>
+      <uri>model://aruco_marker_25</uri>
+      <name>aruco_marker_25</name>
+      <pose>0 0 0.101 0 0 0</pose>
+    </include>
+
+    <joint name="attach_marker_to_box" type="fixed">
+      <parent>scatola</parent>
+      <child>aruco_marker_25::link</child>
+    </joint>
+  </model>
+</sdf>

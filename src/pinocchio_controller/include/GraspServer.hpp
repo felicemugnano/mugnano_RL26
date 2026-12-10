@@ -121,7 +121,7 @@ private:
 
   pinocchio::SE3 bMr_;                 // mano destra rispetto alla scatola (all'aggancio)
   pinocchio::SE3 rMl_;                 // mano sinistra rispetto alla destra (all'aggancio)
-  double lift_back_{0.06}; 
+  double lift_back_{0.0}; 
   
   // DetachableJoint
   rclcpp::Publisher<std_msgs::msg::Empty>::SharedPtr attach_pub_;

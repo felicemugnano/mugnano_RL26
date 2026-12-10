@@ -47,7 +47,7 @@ public:
   : Node("delivery_manager"), tf_buffer_(get_clock()), tf_listener_(tf_buffer_)
   {
     // navigazione verso il pacco
-    approach_dx_ = declare_parameter<double>("approach_offset_x", 0.7);      // [m] in map
+    approach_dx_ = declare_parameter<double>("approach_offset_x", 0.8);      // [m] in map
     approach_dy_ = declare_parameter<double>("approach_offset_y", 0.0);      // [m] in map
     replan_period_ = declare_parameter<double>("replan_period", 2.0);        // [s]
     replan_min_shift_ = declare_parameter<double>("replan_min_shift", 0.05); // [m]
@@ -87,6 +87,7 @@ public:
     retreat_v_ = declare_parameter<double>("retreat_speed", 0.08);        // [m/s]
     retreat_timeout_ = declare_parameter<double>("retreat_timeout", 30.0); // [s]
 
+    drop_point_dist_ = declare_parameter<double>("drop_point_distance", 0.75);  // [m] dalla destinazione al punto di posa
 
     for (int c = 0; c < 2; ++c) {
       last_marker_time_[c] = rclcpp::Time(0, 0, RCL_ROS_TIME);
@@ -232,7 +233,7 @@ private:
     }
 
     // 2. avvicinamento finale lungo X con la camera della testa
-    if (!finalApproach(gh, fb, msg)) {
+    if (!finalApproach(gh, fb, msg, nullptr, true)) {
       finish(gh, result, false, msg);
       return;
     }
@@ -273,8 +274,26 @@ private:
       return;
     }
 
+    // 5b. ultimo tratto verso il tavolo: stessa funzione della presa, punto fisso, senza y
+    PoseStamped drop_pt = goal->destination;
+    const double yaw_d = yawOf(drop_pt.pose.orientation);
+    drop_pt.pose.position.x += drop_point_dist_ * std::cos(yaw_d);
+    drop_pt.pose.position.y += drop_point_dist_ * std::sin(yaw_d);
+    RCLCPP_INFO(get_logger(), "punto di posa in map (%.2f, %.2f)",
+      drop_pt.pose.position.x, drop_pt.pose.position.y);
+    if (!finalApproach(gh, fb, msg, &drop_pt, false)) {
+      finish(gh, result, false, msg);
+      return;
+    }
+
     // 6. rilascio
     if (!release(gh, fb, msg)) {
+      finish(gh, result, false, msg);
+      return;
+    }
+
+
+    if (!retreat(gh, fb, msg)) {
       finish(gh, result, false, msg);
       return;
     }
@@ -419,12 +438,18 @@ private:
     return runAction<Nav>(nav_client_, nav_goal, opts, gh, phase, msg);
   }
 
-  // cammina solo lungo X finche' il pacco e' a final_dist_ davanti (tutto in odom)
+  // fixed_target == nullptr: segue il marker della testa (in odom)
+  // fixed_target != nullptr: va verso quel punto fisso (nel suo frame, es. map)
+  // lateral == false: corregge solo la distanza in avanti, la y non conta
   bool finalApproach(
     const std::shared_ptr<GoalHandleDeliver> & gh, std::shared_ptr<Deliver::Feedback> fb,
-    std::string & msg)
+    std::string & msg, const PoseStamped * fixed_target, bool lateral)
   {
-    publishPhase(gh, fb, "avvicinamento finale");
+    if (fixed_target != nullptr) {
+      publishPhase(gh, fb, "avvicinamento al punto di posa");
+    } else {
+      publishPhase(gh, fb, "avvicinamento finale al pacco");
+    }
     const auto t0 = now();
     int ok_count = 0;
     double lat = 0.0;
@@ -444,11 +469,17 @@ private:
 
       PoseStamped box;
       PoseStamped robot;
-      if (!latestMarker(CAM_HEAD, box, 0.5) || !robotPose(marker_frame_[CAM_HEAD], robot)) {
-        // pacco non visto (o TF assente): fermo e aspetto
+      bool meas_ok = false;
+      if (fixed_target != nullptr) {
+        box = *fixed_target;
+        meas_ok = robotPose(fixed_target->header.frame_id, robot);
+      } else {
+        meas_ok = latestMarker(CAM_HEAD, box, 0.5) && robotPose(marker_frame_[CAM_HEAD], robot);
+      }
+      if (!meas_ok) {
         cmd_pub_->publish(geometry_msgs::msg::Twist());
         RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 2000,
-          "avvicinamento: pacco non visto dalla camera della testa, attendo");
+          "avvicinamento: misura non disponibile (marker o TF), attendo");
         std::this_thread::sleep_for(50ms);
         continue;
       }
@@ -462,7 +493,10 @@ private:
 
       const double err = fwd - final_dist_;
       const bool x_ok = std::abs(err) < final_tol_;
-      const bool y_ok = std::abs(lat) < final_lat_tol_;
+      bool y_ok = std::abs(lat) < final_lat_tol_;
+      if (!lateral) {
+        y_ok = true;              // y non controllata: niente vy, conta solo la distanza
+      }
 
       if (x_ok && y_ok) {
         ok_count++;
@@ -512,7 +546,7 @@ private:
 
     stopRobot(final_settle_);
     RCLCPP_INFO(get_logger(), "avvicinamento finito: pacco a %.3f m, laterale %.3f m", fwd, lat);
-    if (std::abs(lat) > final_lat_max_) {
+     if (lateral && std::abs(lat) > final_lat_max_) {
       RCLCPP_WARN(get_logger(), "pacco spostato di lato di %.3f m: la presa potrebbe fallire", lat);
     }
     return true;
@@ -816,6 +850,8 @@ private:
   double retreat_dist_{0.6};
   double retreat_v_{0.08};
   double retreat_timeout_{30.0};
+
+  double drop_point_dist_{0.75};
 
   // stato
   std::atomic<bool> busy_{false};

@@ -78,7 +78,7 @@ def generate_launch_description():
         }]
     )
 
-    gz_spawn_entity = Node(
+    """gz_spawn_entity = Node(
         package='ros_gz_sim',
         executable='create',
         output='screen',
@@ -90,10 +90,10 @@ def generate_launch_description():
             '-x', '-8',
             '-y', '-5',
         ]
-    )
+    )"""
 
 
-    """gz_spawn_entity = Node(
+    gz_spawn_entity = Node(
         package='ros_gz_sim',
         executable='create',
         output='screen',
@@ -102,11 +102,11 @@ def generate_launch_description():
             '-name', 'g1',
             '-allow_renaming', 'true',
             '-z', '0.777',
-            '-x', '-5',
+            '-x', '-2',
             '-y', '5',
             '-Y', '3.14159'
         ]
-    )"""
+    )
 
     detach_at_spawn = RegisterEventHandler(
         OnProcessExit(
@@ -288,6 +288,38 @@ def generate_launch_description():
         ]
     )
 
+    use_sim_time_arg = DeclareLaunchArgument(
+        name='use_sim_time',
+        default_value='true',
+        description='Utilizza il tempo della simulazione'
+    )
+    box_x_arg = DeclareLaunchArgument(
+    name='box_x', 
+    default_value='-8.1',
+    description='x del pacco nel mondo [m]')
+
+    box_y_arg = DeclareLaunchArgument(
+    name='box_y',
+    default_value='5.0',
+    description='y del pacco nel mondo [m]')
+
+
+    box_sdf = os.path.join(pkg_g1_description, 'models', 'scatola.sdf')
+    spawn_box = Node(
+        package='ros_gz_sim',
+        executable='create',
+        output='screen',
+        arguments=[
+            '-file', box_sdf,
+            '-name', 'modello_scatola',
+            '-x', LaunchConfiguration('box_x'),
+            '-y', LaunchConfiguration('box_y'),
+            '-z', '0.701',
+        ]
+    )
+
+    delayed_box = TimerAction(period=3.0, actions=[spawn_box])
+
 
 
     return LaunchDescription([
@@ -300,6 +332,9 @@ def generate_launch_description():
         spawn_joint_state_broadcaster,
         odom_pelvis_tf_node,
         spawn_effort,
+        box_x_arg,
+        box_y_arg,
+        delayed_box,
         delayed_spawn,
         bridge_node,
         aruco_node,

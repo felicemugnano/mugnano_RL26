@@ -556,9 +556,9 @@ private:
         const double err_r = 1000.0 *
           (robot_.framePlacement(hands_[1]).translation() - T.hand_ref[1].translation()).norm();
         const Eigen::Vector3d com_err = robot_.comPos() - T.com_ref;
-        RCLCPP_INFO_THROTTLE(get_logger(), *get_clock(), 500,
+        /*RCLCPP_INFO_THROTTLE(get_logger(), *get_clock(), 500,
           "mani sx=%.1f dx=%.1f mm | errore CoM x=%.1f y=%.1f mm",
-          err_l, err_r, 1000.0 * com_err.x(), 1000.0 * com_err.y());
+          err_l, err_r, 1000.0 * com_err.x(), 1000.0 * com_err.y());*/
       }
 
       // --- braccia bloccate dopo il sollevamento ---
@@ -577,8 +577,8 @@ private:
             err_max = e;
           }
         }
-        RCLCPP_INFO_THROTTLE(get_logger(), *get_clock(), 500,
-          "braccia bloccate: errore giunti max %.2f deg", err_max * 180.0 / M_PI);
+        /*RCLCPP_INFO_THROTTLE(get_logger(), *get_clock(), 500,
+          "braccia bloccate: errore giunti max %.2f deg", err_max * 180.0 / M_PI);*/
       }
 
       // log dei piedi durante presa e trasporto
@@ -588,9 +588,9 @@ private:
         const bool okR = Center_of_Pressure_Ankle(1, qp_.params.sole_d, rx, ry);
         const Eigen::Matrix3d Rb = robot_.baseRotation();
         const double pitch = std::asin(-Rb(2, 0));
-        RCLCPP_INFO_THROTTLE(get_logger(), *get_clock(), 100,
+        /*RCLCPP_INFO_THROTTLE(get_logger(), *get_clock(), 100,
           "piedi: CoP L x=%.3f(%d) R x=%.3f(%d) | fz L=%.0f R=%.0f | beccheggio bacino=%.1f deg",
-          lx, okL, rx, okR, foot_force_[0].z(), foot_force_[1].z(), pitch * 180.0 / M_PI);
+          lx, okL, rx, okR, foot_force_[0].z(), foot_force_[1].z(), pitch * 180.0 / M_PI);*/
       }
 
       static double t_log = 0.0;
@@ -638,7 +638,7 @@ private:
         RCLCPP_INFO(get_logger(), "dfoot L=(%.3f,%.3f) R=(%.3f,%.3f)",
           dbg.dfoot[0][0], dbg.dfoot[0][1], dbg.dfoot[1][0], dbg.dfoot[1][1]);
         
-      }*/
+      }
 
       const DcmMpcDebug & dbg = walk_.mpc.debug();
       RCLCPP_INFO_THROTTLE(get_logger(), *get_clock(), 100,
@@ -648,7 +648,7 @@ private:
       RCLCPP_INFO_THROTTLE(get_logger(), *get_clock(), 100,
           "mpc: zmp=(%.3f,%.3f) lo=(%.3f,%.3f) hi=(%.3f,%.3f) | errore DCM=(%.3f,%.3f) | adj=%d",
           dbg.z[0], dbg.z[1], dbg.lo[0], dbg.lo[1], dbg.hi[0], dbg.hi[1],
-          dbg.xi_err[0], dbg.xi_err[1], static_cast<int>(dbg.adjust));
+          dbg.xi_err[0], dbg.xi_err[1], static_cast<int>(dbg.adjust));*/
 
       Eigen::VectorXd tau_pin, f;
       Eigen::VectorXd tau_ctrl = Eigen::VectorXd::Zero(nj_);   // DEVE essere dimensionato

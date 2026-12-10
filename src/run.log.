@@ -1,0 +1,539 @@
+[INFO] [launch]: All log files can be found below /home/user/.ros/log/2026-12-10-10-58-46-590376-Msi-di-Felice-46216
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [component_container_isolated-1]: process started with pid [46231]
+[INFO] [pinocchio_controller_node-2]: process started with pid [46233]
+[INFO] [rviz2-3]: process started with pid [46235]
+[INFO] [delivery_manager-4]: process started with pid [46237]
+[rviz2-3] QStandardPaths: XDG_RUNTIME_DIR not set, defaulting to '/tmp/runtime-user'
+[delivery_manager-4] [INFO] [1796900327.029629386] [delivery_manager]: delivery_manager pronto (presa reale)
+[component_container_isolated-1] [INFO] [1796900327.090658259] [nav2_container]: Load Library: /opt/ros/humble/lib/libmap_server_core.so
+[component_container_isolated-1] [INFO] [1796900327.097016061] [nav2_container]: Found class: rclcpp_components::NodeFactoryTemplate<nav2_map_server::CostmapFilterInfoServer>
+[component_container_isolated-1] [INFO] [1796900327.097033112] [nav2_container]: Found class: rclcpp_components::NodeFactoryTemplate<nav2_map_server::MapSaver>
+[component_container_isolated-1] [INFO] [1796900327.097035959] [nav2_container]: Found class: rclcpp_components::NodeFactoryTemplate<nav2_map_server::MapServer>
+[component_container_isolated-1] [INFO] [1796900327.097038142] [nav2_container]: Instantiate class: rclcpp_components::NodeFactoryTemplate<nav2_map_server::MapServer>
+[component_container_isolated-1] [INFO] [1796900327.103006902] [map_server]: 
+[component_container_isolated-1] 	map_server lifecycle node launched. 
+[component_container_isolated-1] 	Waiting on external lifecycle transitions to activate
+[component_container_isolated-1] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[component_container_isolated-1] [INFO] [1796900327.103042293] [map_server]: Creating
+[INFO] [launch_ros.actions.load_composable_nodes]: Loaded node '/map_server' in container '/nav2_container'
+[component_container_isolated-1] [INFO] [1796900327.105608375] [nav2_container]: Load Library: /opt/ros/humble/lib/libamcl_core.so
+[component_container_isolated-1] [INFO] [1796900327.107773191] [nav2_container]: Found class: rclcpp_components::NodeFactoryTemplate<nav2_amcl::AmclNode>
+[component_container_isolated-1] [INFO] [1796900327.107784770] [nav2_container]: Instantiate class: rclcpp_components::NodeFactoryTemplate<nav2_amcl::AmclNode>
+[component_container_isolated-1] [INFO] [1796900327.112729504] [amcl]: 
+[component_container_isolated-1] 	amcl lifecycle node launched. 
+[component_container_isolated-1] 	Waiting on external lifecycle transitions to activate
+[component_container_isolated-1] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[component_container_isolated-1] [INFO] [1796900327.113045190] [amcl]: Creating
+[INFO] [launch_ros.actions.load_composable_nodes]: Loaded node '/amcl' in container '/nav2_container'
+[component_container_isolated-1] [INFO] [1796900327.115571507] [nav2_container]: Load Library: /opt/ros/humble/lib/libnav2_lifecycle_manager_core.so
+[component_container_isolated-1] [INFO] [1796900327.116090376] [nav2_container]: Found class: rclcpp_components::NodeFactoryTemplate<nav2_lifecycle_manager::LifecycleManager>
+[component_container_isolated-1] [INFO] [1796900327.116102927] [nav2_container]: Instantiate class: rclcpp_components::NodeFactoryTemplate<nav2_lifecycle_manager::LifecycleManager>
+[component_container_isolated-1] [INFO] [1796900327.120916352] [lifecycle_manager_localization]: Creating
+[component_container_isolated-1] [INFO] [1796900327.124586075] [lifecycle_manager_localization]: [34m[1mCreating and initializing lifecycle service clients[0m[0m
+[INFO] [launch_ros.actions.load_composable_nodes]: Loaded node '/lifecycle_manager_localization' in container '/nav2_container'
+[component_container_isolated-1] [INFO] [1796900327.128410484] [lifecycle_manager_localization]: [34m[1mStarting managed nodes bringup...[0m[0m
+[component_container_isolated-1] [INFO] [1796900327.128458374] [lifecycle_manager_localization]: [34m[1mConfiguring map_server[0m[0m
+[component_container_isolated-1] [INFO] [1796900327.128635627] [map_server]: Configuring
+[component_container_isolated-1] [INFO] [1796900327.128708800] [map_io]: Loading yaml file: /home/user/ros2_ws/install/pinocchio_controller/share/pinocchio_controller/maps/g1_room_lidar_basso.yaml
+[component_container_isolated-1] [INFO] [1796900327.128993740] [map_io]: resolution: 0.05
+[component_container_isolated-1] [INFO] [1796900327.129002444] [map_io]: origin[0]: -10
+[component_container_isolated-1] [INFO] [1796900327.129007666] [map_io]: origin[1]: -9.98
+[component_container_isolated-1] [INFO] [1796900327.129012298] [map_io]: origin[2]: 0
+[component_container_isolated-1] [INFO] [1796900327.129016856] [map_io]: free_thresh: 0.25
+[component_container_isolated-1] [INFO] [1796900327.129021376] [map_io]: occupied_thresh: 0.65
+[component_container_isolated-1] [INFO] [1796900327.129025960] [map_io]: mode: trinary
+[component_container_isolated-1] [INFO] [1796900327.129032756] [map_io]: negate: 0
+[component_container_isolated-1] [INFO] [1796900327.129206433] [map_io]: Loading image_file: /home/user/ros2_ws/install/pinocchio_controller/share/pinocchio_controller/maps/g1_room_lidar_basso.pgm
+[component_container_isolated-1] [INFO] [1796900327.140709882] [map_io]: Read map /home/user/ros2_ws/install/pinocchio_controller/share/pinocchio_controller/maps/g1_room_lidar_basso.pgm: 397 X 397 map @ 0.05 m/cell
+[component_container_isolated-1] [INFO] [1796900327.142538107] [lifecycle_manager_localization]: [34m[1mConfiguring amcl[0m[0m
+[component_container_isolated-1] [INFO] [1796900327.142615944] [amcl]: Configuring
+[component_container_isolated-1] [INFO] [1796900327.142685684] [amcl]: initTransforms
+[component_container_isolated-1] [INFO] [1796900327.146546000] [amcl]: initPubSub
+[component_container_isolated-1] [INFO] [1796900327.148097027] [amcl]: Subscribed to map topic.
+[component_container_isolated-1] [INFO] [1796900327.149520595] [lifecycle_manager_localization]: [34m[1mActivating map_server[0m[0m
+[component_container_isolated-1] [INFO] [1796900327.149592762] [map_server]: Activating
+[component_container_isolated-1] [INFO] [1796900327.149811094] [map_server]: Creating bond (map_server) to lifecycle manager.
+[component_container_isolated-1] [INFO] [1796900327.149938667] [amcl]: Received a 397 X 397 map @ 0.050 m/pix
+[rviz2-3] [INFO] [1796900327.171888415] [rviz2]: Stereo is NOT SUPPORTED
+[rviz2-3] [INFO] [1796900327.171998496] [rviz2]: OpenGl version: 4.6 (GLSL 4.6)
+[rviz2-3] [INFO] [1796900327.183741949] [rviz2]: Stereo is NOT SUPPORTED
+[component_container_isolated-1] [WARN] [1796900327.235440020] [amcl]: New subscription discovered on topic '/particle_cloud', requesting incompatible QoS. No messages will be sent to it. Last incompatible policy: RELIABILITY_QOS_POLICY
+[component_container_isolated-1] [INFO] [1796900327.244826426] [nav2_container]: Load Library: /opt/ros/humble/lib/libcontroller_server_core.so
+[component_container_isolated-1] [INFO] [1796900327.246710131] [nav2_container]: Found class: rclcpp_components::NodeFactoryTemplate<nav2_controller::ControllerServer>
+[component_container_isolated-1] [INFO] [1796900327.246736216] [nav2_container]: Instantiate class: rclcpp_components::NodeFactoryTemplate<nav2_controller::ControllerServer>
+[component_container_isolated-1] [INFO] [1796900327.251548180] [lifecycle_manager_localization]: Server map_server connected with bond.
+[component_container_isolated-1] [INFO] [1796900327.251596230] [lifecycle_manager_localization]: [34m[1mActivating amcl[0m[0m
+[component_container_isolated-1] [INFO] [1796900327.251724034] [amcl]: Activating
+[component_container_isolated-1] [INFO] [1796900327.251768473] [amcl]: initialPoseReceived
+[component_container_isolated-1] [INFO] [1796900327.251847276] [amcl]: Setting pose (0.000000): -2.000 5.000 3.142
+[component_container_isolated-1] [INFO] [1796900327.252530770] [amcl]: Creating bond (amcl) to lifecycle manager.
+[component_container_isolated-1] [INFO] [1796900327.259603340] [controller_server]: 
+[component_container_isolated-1] 	controller_server lifecycle node launched. 
+[component_container_isolated-1] 	Waiting on external lifecycle transitions to activate
+[component_container_isolated-1] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[component_container_isolated-1] [INFO] [1796900327.263949135] [controller_server]: Creating controller server
+[component_container_isolated-1] [INFO] [1796900327.270811643] [local_costmap.local_costmap]: 
+[component_container_isolated-1] 	local_costmap lifecycle node launched. 
+[component_container_isolated-1] 	Waiting on external lifecycle transitions to activate
+[component_container_isolated-1] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[component_container_isolated-1] [INFO] [1796900327.271270934] [local_costmap.local_costmap]: Creating Costmap
+[INFO] [launch_ros.actions.load_composable_nodes]: Loaded node '/controller_server' in container '/nav2_container'
+[component_container_isolated-1] [INFO] [1796900327.273530075] [nav2_container]: Load Library: /opt/ros/humble/lib/libsmoother_server_core.so
+[component_container_isolated-1] [INFO] [1796900327.274909890] [nav2_container]: Found class: rclcpp_components::NodeFactoryTemplate<nav2_smoother::SmootherServer>
+[component_container_isolated-1] [INFO] [1796900327.274929908] [nav2_container]: Instantiate class: rclcpp_components::NodeFactoryTemplate<nav2_smoother::SmootherServer>
+[component_container_isolated-1] [INFO] [1796900327.281495835] [smoother_server]: 
+[component_container_isolated-1] 	smoother_server lifecycle node launched. 
+[component_container_isolated-1] 	Waiting on external lifecycle transitions to activate
+[component_container_isolated-1] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[component_container_isolated-1] [INFO] [1796900327.282720702] [smoother_server]: Creating smoother server
+[INFO] [launch_ros.actions.load_composable_nodes]: Loaded node '/smoother_server' in container '/nav2_container'
+[component_container_isolated-1] [INFO] [1796900327.284350490] [nav2_container]: Load Library: /opt/ros/humble/lib/libplanner_server_core.so
+[component_container_isolated-1] [INFO] [1796900327.285056467] [nav2_container]: Found class: rclcpp_components::NodeFactoryTemplate<nav2_planner::PlannerServer>
+[component_container_isolated-1] [INFO] [1796900327.285074075] [nav2_container]: Instantiate class: rclcpp_components::NodeFactoryTemplate<nav2_planner::PlannerServer>
+[component_container_isolated-1] [INFO] [1796900327.292015735] [planner_server]: 
+[component_container_isolated-1] 	planner_server lifecycle node launched. 
+[component_container_isolated-1] 	Waiting on external lifecycle transitions to activate
+[component_container_isolated-1] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[component_container_isolated-1] [INFO] [1796900327.293190577] [planner_server]: Creating
+[component_container_isolated-1] [INFO] [1796900327.300521944] [global_costmap.global_costmap]: 
+[component_container_isolated-1] 	global_costmap lifecycle node launched. 
+[component_container_isolated-1] 	Waiting on external lifecycle transitions to activate
+[component_container_isolated-1] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[component_container_isolated-1] [INFO] [1796900327.300903872] [global_costmap.global_costmap]: Creating Costmap
+[INFO] [launch_ros.actions.load_composable_nodes]: Loaded node '/planner_server' in container '/nav2_container'
+[component_container_isolated-1] [INFO] [1796900327.303596400] [nav2_container]: Load Library: /opt/ros/humble/lib/libbehavior_server_core.so
+[component_container_isolated-1] [INFO] [1796900327.306209053] [nav2_container]: Found class: rclcpp_components::NodeFactoryTemplate<behavior_server::BehaviorServer>
+[component_container_isolated-1] [INFO] [1796900327.306242315] [nav2_container]: Instantiate class: rclcpp_components::NodeFactoryTemplate<behavior_server::BehaviorServer>
+[component_container_isolated-1] [INFO] [1796900327.313710617] [behavior_server]: 
+[component_container_isolated-1] 	behavior_server lifecycle node launched. 
+[component_container_isolated-1] 	Waiting on external lifecycle transitions to activate
+[component_container_isolated-1] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[rviz2-3] [INFO] [1796900327.314740350] [rviz2]: Trying to create a map of size 397 x 397 using 1 swatches
+[INFO] [launch_ros.actions.load_composable_nodes]: Loaded node '/behavior_server' in container '/nav2_container'
+[component_container_isolated-1] [INFO] [1796900327.317620748] [nav2_container]: Load Library: /opt/ros/humble/lib/libbt_navigator_core.so
+[component_container_isolated-1] [INFO] [1796900327.318951182] [nav2_container]: Found class: rclcpp_components::NodeFactoryTemplate<nav2_bt_navigator::BtNavigator>
+[component_container_isolated-1] [INFO] [1796900327.318964646] [nav2_container]: Instantiate class: rclcpp_components::NodeFactoryTemplate<nav2_bt_navigator::BtNavigator>
+[rviz2-3] [ERROR] [1796900327.325081065] [rviz2]: Vertex Program:rviz/glsl120/indexed_8bit_image.vert Fragment Program:rviz/glsl120/indexed_8bit_image.frag GLSL link result : 
+[rviz2-3] active samplers with a different type refer to the same texture image unit
+[component_container_isolated-1] [INFO] [1796900327.328089690] [bt_navigator]: 
+[component_container_isolated-1] 	bt_navigator lifecycle node launched. 
+[component_container_isolated-1] 	Waiting on external lifecycle transitions to activate
+[component_container_isolated-1] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[component_container_isolated-1] [INFO] [1796900327.328155729] [bt_navigator]: Creating
+[INFO] [launch_ros.actions.load_composable_nodes]: Loaded node '/bt_navigator' in container '/nav2_container'
+[component_container_isolated-1] [INFO] [1796900327.330288526] [nav2_container]: Load Library: /opt/ros/humble/lib/libwaypoint_follower_core.so
+[component_container_isolated-1] [INFO] [1796900327.330882117] [nav2_container]: Found class: rclcpp_components::NodeFactoryTemplate<nav2_waypoint_follower::WaypointFollower>
+[component_container_isolated-1] [INFO] [1796900327.330897339] [nav2_container]: Instantiate class: rclcpp_components::NodeFactoryTemplate<nav2_waypoint_follower::WaypointFollower>
+[component_container_isolated-1] [INFO] [1796900327.339044056] [waypoint_follower]: 
+[component_container_isolated-1] 	waypoint_follower lifecycle node launched. 
+[component_container_isolated-1] 	Waiting on external lifecycle transitions to activate
+[component_container_isolated-1] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[component_container_isolated-1] [INFO] [1796900327.339546140] [waypoint_follower]: Creating
+[INFO] [launch_ros.actions.load_composable_nodes]: Loaded node '/waypoint_follower' in container '/nav2_container'
+[component_container_isolated-1] [INFO] [1796900327.342137761] [nav2_container]: Load Library: /opt/ros/humble/lib/libvelocity_smoother_core.so
+[component_container_isolated-1] [INFO] [1796900327.343034939] [nav2_container]: Found class: rclcpp_components::NodeFactoryTemplate<nav2_velocity_smoother::VelocitySmoother>
+[component_container_isolated-1] [INFO] [1796900327.343055373] [nav2_container]: Instantiate class: rclcpp_components::NodeFactoryTemplate<nav2_velocity_smoother::VelocitySmoother>
+[component_container_isolated-1] [INFO] [1796900327.351710533] [velocity_smoother]: 
+[component_container_isolated-1] 	velocity_smoother lifecycle node launched. 
+[component_container_isolated-1] 	Waiting on external lifecycle transitions to activate
+[component_container_isolated-1] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[INFO] [launch_ros.actions.load_composable_nodes]: Loaded node '/velocity_smoother' in container '/nav2_container'
+[component_container_isolated-1] [INFO] [1796900327.353978294] [nav2_container]: Found class: rclcpp_components::NodeFactoryTemplate<nav2_lifecycle_manager::LifecycleManager>
+[component_container_isolated-1] [INFO] [1796900327.354003137] [nav2_container]: Instantiate class: rclcpp_components::NodeFactoryTemplate<nav2_lifecycle_manager::LifecycleManager>
+[component_container_isolated-1] [INFO] [1796900327.357239044] [lifecycle_manager_localization]: Server amcl connected with bond.
+[component_container_isolated-1] [INFO] [1796900327.357309274] [lifecycle_manager_localization]: [34m[1mManaged nodes are active[0m[0m
+[component_container_isolated-1] [INFO] [1796900327.357341597] [lifecycle_manager_localization]: [34m[1mCreating bond timer...[0m[0m
+[component_container_isolated-1] [INFO] [1796900327.364225318] [lifecycle_manager_navigation]: Creating
+[INFO] [launch_ros.actions.load_composable_nodes]: Loaded node '/lifecycle_manager_navigation' in container '/nav2_container'
+[component_container_isolated-1] [INFO] [1796900327.367415069] [lifecycle_manager_navigation]: [34m[1mCreating and initializing lifecycle service clients[0m[0m
+[component_container_isolated-1] [INFO] [1796900327.375077474] [lifecycle_manager_navigation]: [34m[1mStarting managed nodes bringup...[0m[0m
+[component_container_isolated-1] [INFO] [1796900327.375146030] [lifecycle_manager_navigation]: [34m[1mConfiguring controller_server[0m[0m
+[component_container_isolated-1] [INFO] [1796900327.375370262] [controller_server]: Configuring controller interface
+[component_container_isolated-1] [INFO] [1796900327.375686844] [controller_server]: getting goal checker plugins..
+[component_container_isolated-1] [INFO] [1796900327.375917141] [controller_server]: Controller frequency set to 10.0000Hz
+[component_container_isolated-1] [INFO] [1796900327.375964317] [local_costmap.local_costmap]: Configuring
+[component_container_isolated-1] [INFO] [1796900327.378714461] [local_costmap.local_costmap]: Using plugin "obstacle_layer"
+[component_container_isolated-1] [INFO] [1796900327.381489910] [local_costmap.local_costmap]: Subscribed to Topics: scan
+[component_container_isolated-1] [INFO] [1796900327.383985251] [local_costmap.local_costmap]: Initialized plugin "obstacle_layer"
+[component_container_isolated-1] [INFO] [1796900327.384003215] [local_costmap.local_costmap]: Using plugin "inflation_layer"
+[component_container_isolated-1] [INFO] [1796900327.384551776] [local_costmap.local_costmap]: Initialized plugin "inflation_layer"
+[component_container_isolated-1] [INFO] [1796900327.390296912] [controller_server]: Created progress_checker : progress_checker of type nav2_controller::SimpleProgressChecker
+[component_container_isolated-1] [INFO] [1796900327.390982116] [controller_server]: Created goal checker : goal_checker of type nav2_controller::SimpleGoalChecker
+[component_container_isolated-1] [INFO] [1796900327.391365112] [controller_server]: Controller Server has goal_checker  goal checkers available.
+[component_container_isolated-1] [INFO] [1796900327.392001592] [controller_server]: Created controller : FollowPath of type nav2_regulated_pure_pursuit_controller::RegulatedPurePursuitController
+[component_container_isolated-1] [INFO] [1796900327.394773506] [controller_server]: Controller Server has FollowPath  controllers available.
+[component_container_isolated-1] [INFO] [1796900327.399626535] [lifecycle_manager_navigation]: [34m[1mConfiguring smoother_server[0m[0m
+[component_container_isolated-1] [INFO] [1796900327.399787612] [smoother_server]: Configuring smoother server
+[component_container_isolated-1] [INFO] [1796900327.404227154] [smoother_server]: Created smoother : simple_smoother of type nav2_smoother::SimpleSmoother
+[component_container_isolated-1] [INFO] [1796900327.404915964] [smoother_server]: Smoother Server has simple_smoother  smoothers available.
+[component_container_isolated-1] [INFO] [1796900327.408445782] [lifecycle_manager_navigation]: [34m[1mConfiguring planner_server[0m[0m
+[component_container_isolated-1] [INFO] [1796900327.408619052] [planner_server]: Configuring
+[component_container_isolated-1] [INFO] [1796900327.408659030] [global_costmap.global_costmap]: Configuring
+[component_container_isolated-1] [INFO] [1796900327.411768304] [global_costmap.global_costmap]: Using plugin "static_layer"
+[component_container_isolated-1] [INFO] [1796900327.412604362] [global_costmap.global_costmap]: Subscribing to the map topic (/map) with transient local durability
+[component_container_isolated-1] [INFO] [1796900327.413092689] [global_costmap.global_costmap]: Initialized plugin "static_layer"
+[component_container_isolated-1] [INFO] [1796900327.413116206] [global_costmap.global_costmap]: Using plugin "obstacle_layer"
+[component_container_isolated-1] [INFO] [1796900327.413753413] [global_costmap.global_costmap]: Subscribed to Topics: scan
+[component_container_isolated-1] [INFO] [1796900327.415838712] [global_costmap.global_costmap]: Initialized plugin "obstacle_layer"
+[component_container_isolated-1] [INFO] [1796900327.415853101] [global_costmap.global_costmap]: Using plugin "inflation_layer"
+[component_container_isolated-1] [INFO] [1796900327.416553095] [global_costmap.global_costmap]: Initialized plugin "inflation_layer"
+[component_container_isolated-1] [INFO] [1796900327.421880778] [planner_server]: Created global planner plugin GridBased of type nav2_navfn_planner/NavfnPlanner
+[component_container_isolated-1] [INFO] [1796900327.421918014] [planner_server]: Configuring plugin GridBased of type NavfnPlanner
+[component_container_isolated-1] [INFO] [1796900327.422571115] [planner_server]: Planner Server has GridBased  planners available.
+[component_container_isolated-1] [INFO] [1796900327.428995767] [lifecycle_manager_navigation]: [34m[1mConfiguring behavior_server[0m[0m
+[component_container_isolated-1] [INFO] [1796900327.429188482] [behavior_server]: Configuring
+[component_container_isolated-1] [INFO] [1796900327.432930750] [behavior_server]: Creating behavior plugin spin of type nav2_behaviors/Spin
+[component_container_isolated-1] [INFO] [1796900327.433786234] [behavior_server]: Configuring spin
+[component_container_isolated-1] [INFO] [1796900327.437685083] [behavior_server]: Creating behavior plugin backup of type nav2_behaviors/BackUp
+[component_container_isolated-1] [INFO] [1796900327.438547879] [behavior_server]: Configuring backup
+[component_container_isolated-1] [INFO] [1796900327.442916852] [behavior_server]: Creating behavior plugin drive_on_heading of type nav2_behaviors/DriveOnHeading
+[component_container_isolated-1] [INFO] [1796900327.443606602] [behavior_server]: Configuring drive_on_heading
+[component_container_isolated-1] [INFO] [1796900327.447219155] [behavior_server]: Creating behavior plugin wait of type nav2_behaviors/Wait
+[component_container_isolated-1] [INFO] [1796900327.447884783] [behavior_server]: Configuring wait
+[component_container_isolated-1] [INFO] [1796900327.451176640] [behavior_server]: Creating behavior plugin assisted_teleop of type nav2_behaviors/AssistedTeleop
+[component_container_isolated-1] [INFO] [1796900327.452314321] [behavior_server]: Configuring assisted_teleop
+[component_container_isolated-1] [INFO] [1796900327.457750813] [lifecycle_manager_navigation]: [34m[1mConfiguring bt_navigator[0m[0m
+[component_container_isolated-1] [INFO] [1796900327.457911507] [bt_navigator]: Configuring
+[component_container_isolated-1] [INFO] [1796900327.483238994] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 397 X 397 at 0.050000 m/pix
+[component_container_isolated-1] [INFO] [1796900327.501379479] [lifecycle_manager_navigation]: [34m[1mConfiguring waypoint_follower[0m[0m
+[component_container_isolated-1] [INFO] [1796900327.501485743] [waypoint_follower]: Configuring
+[component_container_isolated-1] [INFO] [1796900327.511478585] [waypoint_follower]: Created waypoint_task_executor : wait_at_waypoint of type nav2_waypoint_follower::WaitAtWaypoint
+[component_container_isolated-1] [INFO] [1796900327.512011001] [lifecycle_manager_navigation]: [34m[1mConfiguring velocity_smoother[0m[0m
+[component_container_isolated-1] [INFO] [1796900327.512148767] [velocity_smoother]: Configuring velocity smoother
+[component_container_isolated-1] [INFO] [1796900327.515694451] [lifecycle_manager_navigation]: [34m[1mActivating controller_server[0m[0m
+[component_container_isolated-1] [INFO] [1796900327.515795694] [controller_server]: Activating
+[component_container_isolated-1] [INFO] [1796900327.515828358] [local_costmap.local_costmap]: Activating
+[component_container_isolated-1] [INFO] [1796900327.515838790] [local_costmap.local_costmap]: Checking transform
+[component_container_isolated-1] [INFO] [1796900327.515861275] [local_costmap.local_costmap]: Timed out waiting for transform from base_footprint to odom to become available, tf error: Invalid frame ID "odom" passed to canTransform argument target_frame - frame does not exist
+[component_container_isolated-1] [INFO] [1796900328.015959279] [local_costmap.local_costmap]: Timed out waiting for transform from base_footprint to odom to become available, tf error: Invalid frame ID "odom" passed to canTransform argument target_frame - frame does not exist
+[pinocchio_controller_node-2] [INFO] [1796900328.039067246] [pinocchio_controller_node]: robot_state_publisher non disponibile, riprovo...
+[component_container_isolated-1] [INFO] [1796900328.515979450] [local_costmap.local_costmap]: Timed out waiting for transform from base_footprint to odom to become available, tf error: Invalid frame ID "odom" passed to canTransform argument target_frame - frame does not exist
+[component_container_isolated-1] [INFO] [1796900329.015964096] [local_costmap.local_costmap]: Timed out waiting for transform from base_footprint to odom to become available, tf error: Invalid frame ID "odom" passed to canTransform argument target_frame - frame does not exist
+[pinocchio_controller_node-2] [INFO] [1796900329.039723261] [pinocchio_controller_node]: robot_state_publisher non disponibile, riprovo...
+[component_container_isolated-1] [INFO] [1796900329.515971666] [local_costmap.local_costmap]: Timed out waiting for transform from base_footprint to odom to become available, tf error: Invalid frame ID "odom" passed to canTransform argument target_frame - frame does not exist
+[component_container_isolated-1] [INFO] [1796900330.015961988] [local_costmap.local_costmap]: Timed out waiting for transform from base_footprint to odom to become available, tf error: Invalid frame ID "odom" passed to canTransform argument target_frame - frame does not exist
+[pinocchio_controller_node-2] [INFO] [1796900330.040115710] [pinocchio_controller_node]: robot_state_publisher non disponibile, riprovo...
+[component_container_isolated-1] [INFO] [1796900330.516049154] [local_costmap.local_costmap]: Timed out waiting for transform from base_footprint to odom to become available, tf error: Invalid frame ID "odom" passed to canTransform argument target_frame - frame does not exist
+[component_container_isolated-1] [INFO] [1796900331.015993758] [local_costmap.local_costmap]: Timed out waiting for transform from base_footprint to odom to become available, tf error: Invalid frame ID "odom" passed to canTransform argument target_frame - frame does not exist
+[pinocchio_controller_node-2] [INFO] [1796900331.040583109] [pinocchio_controller_node]: robot_state_publisher non disponibile, riprovo...
+[component_container_isolated-1] [INFO] [1796900331.515951318] [local_costmap.local_costmap]: Timed out waiting for transform from base_footprint to odom to become available, tf error: Invalid frame ID "odom" passed to canTransform argument target_frame - frame does not exist
+[pinocchio_controller_node-2] Warning: link 'laser_frame' material 'White' undefined.
+[pinocchio_controller_node-2]          at line 84 in ./urdf_parser/src/model.cpp
+[pinocchio_controller_node-2] Warning: link 'laser_frame' material 'White' undefined.
+[pinocchio_controller_node-2]          at line 84 in ./urdf_parser/src/model.cpp
+[pinocchio_controller_node-2] RobotModel: nq=36 nv=35 massa=35.2151 kg
+[pinocchio_controller_node-2] [INFO] [1796900331.804097292] [pinocchio_controller_node]: Modello Pinocchio del G1 caricato da robot_description
+[pinocchio_controller_node-2] [INFO] [1796900331.860709022] [pinocchio_controller_node]: Nodo pronto, attendo /joint_states ...
+[rviz2-3] Warning: link 'laser_frame' material 'White' undefined.
+[rviz2-3]          at line 84 in ./urdf_parser/src/model.cpp
+[rviz2-3] Warning: link 'laser_frame' material 'White' undefined.
+[rviz2-3]          at line 84 in ./urdf_parser/src/model.cpp
+[component_container_isolated-1] [INFO] [1796900332.015881864] [local_costmap.local_costmap]: Timed out waiting for transform from base_footprint to odom to become available, tf error: Invalid frame ID "odom" passed to canTransform argument target_frame - frame does not exist
+[component_container_isolated-1] [INFO] [1796900332.515916983] [local_costmap.local_costmap]: Timed out waiting for transform from base_footprint to odom to become available, tf error: Invalid frame ID "odom" passed to canTransform argument target_frame - frame does not exist
+[component_container_isolated-1] [INFO] [1796900333.016057854] [local_costmap.local_costmap]: Timed out waiting for transform from base_footprint to odom to become available, tf error: Invalid frame ID "odom" passed to canTransform argument target_frame - frame does not exist
+[component_container_isolated-1] [INFO] [1796900333.515934552] [local_costmap.local_costmap]: Timed out waiting for transform from base_footprint to odom to become available, tf error: Invalid frame ID "odom" passed to canTransform argument target_frame - frame does not exist
+[component_container_isolated-1] [INFO] [1796900334.015921075] [local_costmap.local_costmap]: Timed out waiting for transform from base_footprint to odom to become available, tf error: Invalid frame ID "odom" passed to canTransform argument target_frame - frame does not exist
+[component_container_isolated-1] [INFO] [1796900334.515921652] [local_costmap.local_costmap]: Timed out waiting for transform from base_footprint to odom to become available, tf error: Invalid frame ID "odom" passed to canTransform argument target_frame - frame does not exist
+[component_container_isolated-1] [INFO] [1796900335.015925012] [local_costmap.local_costmap]: Timed out waiting for transform from base_footprint to odom to become available, tf error: Invalid frame ID "base_footprint" passed to canTransform argument source_frame - frame does not exist
+[component_container_isolated-1] [INFO] [1796900335.515925479] [local_costmap.local_costmap]: Timed out waiting for transform from base_footprint to odom to become available, tf error: Invalid frame ID "base_footprint" passed to canTransform argument source_frame - frame does not exist
+[component_container_isolated-1] [INFO] [1796900336.015937598] [local_costmap.local_costmap]: Timed out waiting for transform from base_footprint to odom to become available, tf error: Invalid frame ID "base_footprint" passed to canTransform argument source_frame - frame does not exist
+[component_container_isolated-1] [INFO] [1796900336.515917403] [local_costmap.local_costmap]: Timed out waiting for transform from base_footprint to odom to become available, tf error: Invalid frame ID "base_footprint" passed to canTransform argument source_frame - frame does not exist
+[component_container_isolated-1] [INFO] [1796900337.015941823] [local_costmap.local_costmap]: Timed out waiting for transform from base_footprint to odom to become available, tf error: Invalid frame ID "base_footprint" passed to canTransform argument source_frame - frame does not exist
+[component_container_isolated-1] [INFO] [1796900337.515938098] [local_costmap.local_costmap]: Timed out waiting for transform from base_footprint to odom to become available, tf error: Invalid frame ID "base_footprint" passed to canTransform argument source_frame - frame does not exist
+[component_container_isolated-1] [INFO] [1796900338.015930985] [local_costmap.local_costmap]: Timed out waiting for transform from base_footprint to odom to become available, tf error: Invalid frame ID "base_footprint" passed to canTransform argument source_frame - frame does not exist
+[component_container_isolated-1] [INFO] [1796900338.515953552] [local_costmap.local_costmap]: Timed out waiting for transform from base_footprint to odom to become available, tf error: Invalid frame ID "base_footprint" passed to canTransform argument source_frame - frame does not exist
+[component_container_isolated-1] [INFO] [1796900339.015920890] [local_costmap.local_costmap]: Timed out waiting for transform from base_footprint to odom to become available, tf error: Invalid frame ID "base_footprint" passed to canTransform argument source_frame - frame does not exist
+[component_container_isolated-1] [INFO] [1796900339.515937116] [local_costmap.local_costmap]: Timed out waiting for transform from base_footprint to odom to become available, tf error: Invalid frame ID "base_footprint" passed to canTransform argument source_frame - frame does not exist
+[component_container_isolated-1] [INFO] [1796900339.629723900] [amcl]: createLaserObject
+[rviz2-3] [WARN] [1796900339.676528049] [rviz2]: Negative eigenvalue found for position. Is the covariance matrix correct (positive semidefinite)?
+[rviz2-3] [WARN] [1796900339.676637034] [rviz2]: orientation shape_scale contains NaN: Vector3(-nan, 1, 0.001)
+[pinocchio_controller_node-2] [INFO] [1796900339.708326204] [pinocchio_controller_node]: DetachableJoint staccato all'avvio
+[rviz2-3] [INFO] [1796900339.892195179] [rviz2]: Message Filter dropping message: frame 'laser_frame' at time 3.236 for reason 'discarding message because the queue is full'
+[component_container_isolated-1] [INFO] [1796900340.016422352] [local_costmap.local_costmap]: start
+[component_container_isolated-1] [INFO] [1796900340.118691257] [controller_server]: Activating controller: FollowPath of type regulated_pure_pursuit_controller::RegulatedPurePursuitController
+[component_container_isolated-1] [INFO] [1796900340.118786497] [controller_server]: Creating bond (controller_server) to lifecycle manager.
+[component_container_isolated-1] [INFO] [1796900340.230365218] [lifecycle_manager_navigation]: Server controller_server connected with bond.
+[component_container_isolated-1] [INFO] [1796900340.230426265] [lifecycle_manager_navigation]: [34m[1mActivating smoother_server[0m[0m
+[component_container_isolated-1] [INFO] [1796900340.230751925] [smoother_server]: Activating
+[component_container_isolated-1] [INFO] [1796900340.230820200] [smoother_server]: Creating bond (smoother_server) to lifecycle manager.
+[component_container_isolated-1] [INFO] [1796900340.337089275] [lifecycle_manager_navigation]: Server smoother_server connected with bond.
+[component_container_isolated-1] [INFO] [1796900340.337173548] [lifecycle_manager_navigation]: [34m[1mActivating planner_server[0m[0m
+[component_container_isolated-1] [INFO] [1796900340.337642258] [planner_server]: Activating
+[component_container_isolated-1] [INFO] [1796900340.337707542] [global_costmap.global_costmap]: Activating
+[component_container_isolated-1] [INFO] [1796900340.337720785] [global_costmap.global_costmap]: Checking transform
+[component_container_isolated-1] [INFO] [1796900340.337755022] [global_costmap.global_costmap]: Timed out waiting for transform from base_footprint to map to become available, tf error: Lookup would require extrapolation into the past.  Requested time 3.413000 but the earliest data is at time 4.238000, when looking up transform from frame [base_footprint] to frame [map]
+[component_container_isolated-1] [INFO] [1796900340.837824310] [global_costmap.global_costmap]: Timed out waiting for transform from base_footprint to map to become available, tf error: Lookup would require extrapolation into the past.  Requested time 3.763000 but the earliest data is at time 4.238000, when looking up transform from frame [base_footprint] to frame [map]
+[component_container_isolated-1] [INFO] [1796900341.337828569] [global_costmap.global_costmap]: Timed out waiting for transform from base_footprint to map to become available, tf error: Lookup would require extrapolation into the past.  Requested time 4.128000 but the earliest data is at time 4.238000, when looking up transform from frame [base_footprint] to frame [map]
+[component_container_isolated-1] [INFO] [1796900341.477528058] [amcl]: Message Filter dropping message: frame 'laser_frame' at time 3.236 for reason 'the timestamp on the message is earlier than all the data in the transform cache'
+[rviz2-3] [INFO] [1796900341.525878801] [rviz2]: Trying to create a map of size 100 x 100 using 1 swatches
+[component_container_isolated-1] [INFO] [1796900341.837969095] [global_costmap.global_costmap]: start
+[rviz2-3] [INFO] [1796900341.974034773] [rviz2]: Trying to create a map of size 397 x 397 using 1 swatches
+[component_container_isolated-1] [INFO] [1796900341.989768714] [planner_server]: Activating plugin GridBased of type NavfnPlanner
+[component_container_isolated-1] [INFO] [1796900341.991316675] [planner_server]: Creating bond (planner_server) to lifecycle manager.
+[component_container_isolated-1] [INFO] [1796900342.099121945] [lifecycle_manager_navigation]: Server planner_server connected with bond.
+[component_container_isolated-1] [INFO] [1796900342.099180737] [lifecycle_manager_navigation]: [34m[1mActivating behavior_server[0m[0m
+[component_container_isolated-1] [INFO] [1796900342.099571727] [behavior_server]: Activating
+[component_container_isolated-1] [INFO] [1796900342.099619388] [behavior_server]: Activating spin
+[component_container_isolated-1] [INFO] [1796900342.099652920] [behavior_server]: Activating backup
+[component_container_isolated-1] [INFO] [1796900342.099737393] [behavior_server]: Activating drive_on_heading
+[component_container_isolated-1] [INFO] [1796900342.099756607] [behavior_server]: Activating wait
+[component_container_isolated-1] [INFO] [1796900342.099773792] [behavior_server]: Activating assisted_teleop
+[component_container_isolated-1] [INFO] [1796900342.099796816] [behavior_server]: Creating bond (behavior_server) to lifecycle manager.
+[component_container_isolated-1] [INFO] [1796900342.207026274] [lifecycle_manager_navigation]: Server behavior_server connected with bond.
+[component_container_isolated-1] [INFO] [1796900342.207137342] [lifecycle_manager_navigation]: [34m[1mActivating bt_navigator[0m[0m
+[component_container_isolated-1] [INFO] [1796900342.207591124] [bt_navigator]: Activating
+[component_container_isolated-1] [INFO] [1796900342.335647179] [bt_navigator]: Creating bond (bt_navigator) to lifecycle manager.
+[component_container_isolated-1] [INFO] [1796900342.445566239] [lifecycle_manager_navigation]: Server bt_navigator connected with bond.
+[component_container_isolated-1] [INFO] [1796900342.445675718] [lifecycle_manager_navigation]: [34m[1mActivating waypoint_follower[0m[0m
+[component_container_isolated-1] [INFO] [1796900342.446094406] [waypoint_follower]: Activating
+[component_container_isolated-1] [INFO] [1796900342.446159596] [waypoint_follower]: Creating bond (waypoint_follower) to lifecycle manager.
+[component_container_isolated-1] [INFO] [1796900342.554136975] [lifecycle_manager_navigation]: Server waypoint_follower connected with bond.
+[component_container_isolated-1] [INFO] [1796900342.554203951] [lifecycle_manager_navigation]: [34m[1mActivating velocity_smoother[0m[0m
+[component_container_isolated-1] [INFO] [1796900342.554754308] [velocity_smoother]: Activating
+[component_container_isolated-1] [INFO] [1796900342.554824332] [velocity_smoother]: Creating bond (velocity_smoother) to lifecycle manager.
+[component_container_isolated-1] [INFO] [1796900342.676847479] [lifecycle_manager_navigation]: Server velocity_smoother connected with bond.
+[component_container_isolated-1] [INFO] [1796900342.676941100] [lifecycle_manager_navigation]: [34m[1mManaged nodes are active[0m[0m
+[component_container_isolated-1] [INFO] [1796900342.676968427] [lifecycle_manager_navigation]: [34m[1mCreating bond timer...[0m[0m
+[delivery_manager-4] [INFO] [1796900343.697811074] [delivery_manager]: fase: posa di partenza
+[delivery_manager-4] [INFO] [1796900343.697963890] [delivery_manager]: fase: navigazione verso il pacco
+[delivery_manager-4] [INFO] [1796900343.698516555] [delivery_manager]: pacco in (-8.14, 4.61) -> avvicinamento in (-7.44, 4.61)
+[component_container_isolated-1] [INFO] [1796900343.699779099] [bt_navigator]: Begin navigating from current location (-2.00, 5.00) to (-7.44, 4.61)
+[component_container_isolated-1] [INFO] [1796900343.720854483] [controller_server]: Received a goal, begin computing control effort.
+[component_container_isolated-1] [WARN] [1796900343.720928079] [controller_server]: No goal checker was specified in parameter 'current_goal_checker'. Server will use only plugin loaded goal_checker . This warning will appear once.
+[component_container_isolated-1] [INFO] [1796900344.821104673] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1796900345.821059654] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1796900346.821053811] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1796900347.921060882] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1796900348.921049058] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1796900349.921070062] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1796900350.921058653] [controller_server]: Passing new path to controller.
+[delivery_manager-4] [INFO] [1796900351.607517497] [delivery_manager]: ripianificazione: pacco in (-8.14, 4.67), goal spostato di 0.060 m -> (-7.44, 4.67)
+[component_container_isolated-1] [INFO] [1796900351.610036246] [bt_navigator]: Received goal preemption request
+[component_container_isolated-1] [INFO] [1796900351.610233428] [bt_navigator]: Begin navigating from current location (-2.62, 4.93) to (-7.44, 4.67)
+[component_container_isolated-1] [INFO] [1796900352.021071723] [controller_server]: Passing new path to controller.
+[rviz2-3] [INFO] [1796900352.169909816] [rviz2]: Message Filter dropping message: frame 'odom' at time 3.268 for reason 'the timestamp on the message is earlier than all the data in the transform cache'
+[component_container_isolated-1] [INFO] [1796900353.021985102] [controller_server]: Passing new path to controller.
+[rviz2-3] [INFO] [1796900353.636993440] [rviz2]: Message Filter dropping message: frame 'laser_frame' at time 3.400 for reason 'the timestamp on the message is earlier than all the data in the transform cache'
+[component_container_isolated-1] [INFO] [1796900354.021240448] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1796900355.121073291] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1796900356.121098649] [controller_server]: Passing new path to controller.
+[delivery_manager-4] [INFO] [1796900356.912037150] [delivery_manager]: ripianificazione: pacco in (-8.15, 4.60), goal spostato di 0.075 m -> (-7.45, 4.60)
+[component_container_isolated-1] [INFO] [1796900356.920071143] [bt_navigator]: Received goal preemption request
+[component_container_isolated-1] [INFO] [1796900356.920429536] [bt_navigator]: Begin navigating from current location (-3.21, 4.97) to (-7.45, 4.60)
+[component_container_isolated-1] [INFO] [1796900357.121068982] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1796900358.221054419] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1796900359.221075536] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1796900360.221113569] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1796900361.221055645] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1796900362.321290813] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1796900363.321049830] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1796900364.321057442] [controller_server]: Passing new path to controller.
+[delivery_manager-4] [INFO] [1796900364.418561792] [delivery_manager]: ripianificazione: pacco in (-8.17, 4.53), goal spostato di 0.074 m -> (-7.47, 4.53)
+[component_container_isolated-1] [INFO] [1796900364.420046436] [bt_navigator]: Received goal preemption request
+[component_container_isolated-1] [INFO] [1796900364.420264123] [bt_navigator]: Begin navigating from current location (-4.27, 4.66) to (-7.47, 4.53)
+[component_container_isolated-1] [INFO] [1796900365.421205412] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1796900366.421051987] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1796900367.421061616] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1796900368.421049738] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1796900369.521062173] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1796900370.521055640] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1796900371.521060602] [controller_server]: Passing new path to controller.
+[delivery_manager-4] [INFO] [1796900371.724711169] [delivery_manager]: ripianificazione: pacco in (-8.18, 4.47), goal spostato di 0.052 m -> (-7.48, 4.47)
+[component_container_isolated-1] [INFO] [1796900371.729997063] [bt_navigator]: Received goal preemption request
+[component_container_isolated-1] [INFO] [1796900371.730146438] [bt_navigator]: Begin navigating from current location (-5.25, 4.84) to (-7.48, 4.47)
+[component_container_isolated-1] [INFO] [1796900372.621055705] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1796900373.621045664] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1796900374.621057448] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1796900375.721045229] [controller_server]: Passing new path to controller.
+[delivery_manager-4] [INFO] [1796900376.628797250] [delivery_manager]: ripianificazione: pacco in (-8.19, 4.41), goal spostato di 0.060 m -> (-7.49, 4.41)
+[component_container_isolated-1] [INFO] [1796900376.629995731] [bt_navigator]: Received goal preemption request
+[component_container_isolated-1] [INFO] [1796900376.630291386] [bt_navigator]: Begin navigating from current location (-5.91, 4.66) to (-7.49, 4.41)
+[component_container_isolated-1] [INFO] [1796900376.721055798] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1796900377.721080847] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1796900378.721050373] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1796900379.821095881] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1796900380.821047313] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1796900381.821076522] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1796900382.921047929] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1796900383.921055150] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1796900384.921052458] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1796900386.021058698] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1796900387.021077587] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1796900388.021045630] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1796900389.021044457] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1796900390.121046179] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1796900391.121057260] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1796900392.121081958] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1796900393.221048984] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1796900394.221055366] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1796900395.221088417] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1796900396.321050041] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [ERROR] [1796900396.921203752] [controller_server]: Failed to make progress
+[component_container_isolated-1] [WARN] [1796900396.921343600] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[component_container_isolated-1] [INFO] [1796900396.940060275] [local_costmap.local_costmap]: Received request to clear entirely the local_costmap
+[component_container_isolated-1] [INFO] [1796900396.940578753] [controller_server]: Received a goal, begin computing control effort.
+[component_container_isolated-1] [INFO] [1796900397.340701611] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1796900398.340710192] [controller_server]: Passing new path to controller.
+[component_container_isolated-1] [INFO] [1796900399.140971643] [controller_server]: Reached the goal!
+[component_container_isolated-1] [INFO] [1796900399.180079786] [bt_navigator]: Goal succeeded
+[delivery_manager-4] [INFO] [1796900399.180186049] [delivery_manager]: fase: avvicinamento finale al pacco
+[delivery_manager-4] [WARN] [1796900399.180283931] [delivery_manager]: avvicinamento: misura non disponibile (marker o TF), attendo
+[delivery_manager-4] [INFO] [1796900399.631627767] [delivery_manager]: avvicinamento: avanti 0.726 m (target 0.30), laterale -0.112 m, vx 0.080 vy -0.050 m/s
+[delivery_manager-4] [INFO] [1796900400.785286809] [delivery_manager]: avvicinamento: avanti 0.705 m (target 0.30), laterale -0.017 m, vx 0.080 vy 0.000 m/s
+[delivery_manager-4] [INFO] [1796900402.040879626] [delivery_manager]: avvicinamento: avanti 0.625 m (target 0.30), laterale -0.072 m, vx 0.080 vy -0.036 m/s
+[delivery_manager-4] [INFO] [1796900403.145100724] [delivery_manager]: avvicinamento: avanti 0.536 m (target 0.30), laterale 0.108 m, vx 0.080 vy 0.050 m/s
+[delivery_manager-4] [INFO] [1796900404.300096802] [delivery_manager]: avvicinamento: avanti 0.436 m (target 0.30), laterale -0.086 m, vx 0.068 vy -0.043 m/s
+[delivery_manager-4] [INFO] [1796900405.605996285] [delivery_manager]: avvicinamento: avanti 0.355 m (target 0.30), laterale 0.092 m, vx 0.027 vy 0.046 m/s
+[delivery_manager-4] [INFO] [1796900406.810601593] [delivery_manager]: avvicinamento: avanti 0.323 m (target 0.30), laterale -0.041 m, vx 0.000 vy 0.000 m/s
+[delivery_manager-4] [INFO] [1796900407.965102689] [delivery_manager]: avvicinamento: avanti 0.314 m (target 0.30), laterale 0.003 m, vx 0.000 vy 0.000 m/s
+[delivery_manager-4] [INFO] [1796900409.169826127] [delivery_manager]: avvicinamento: avanti 0.313 m (target 0.30), laterale 0.063 m, vx 0.000 vy 0.032 m/s
+[delivery_manager-4] [INFO] [1796900412.429750207] [delivery_manager]: avvicinamento finito: pacco a 0.313 m, laterale -0.047 m
+[delivery_manager-4] [INFO] [1796900412.429876713] [delivery_manager]: fase: misura pacco (camera testa)
+[delivery_manager-4] [INFO] [1796900415.232280457] [delivery_manager]: pacco per la presa in odom (-8.143, 4.599, 0.812)
+[delivery_manager-4] [INFO] [1796900415.232439707] [delivery_manager]: fase: presa
+[pinocchio_controller_node-2] [INFO] [1796900415.233198272] [pinocchio_controller_node]: presa: pacco in (-8.143, 4.599, 0.712)
+[pinocchio_controller_node-2] [INFO] [1796900415.234572214] [pinocchio_controller_node]: presa: pacco a 0.314 m avanti, -0.004 m di lato
+[pinocchio_controller_node-2] [INFO] [1796900426.822485709] [pinocchio_controller_node]: payload impostato: massa modello 35.715 kg
+[pinocchio_controller_node-2] [INFO] [1796900427.290346797] [pinocchio_controller_node]: lift: rot mano dx 2.3 deg | inclinazione pacco 0.6 deg | spigolo basso z=0.612
+[pinocchio_controller_node-2] [INFO] [1796900427.623408325] [pinocchio_controller_node]: lift: rot mano dx 5.7 deg | inclinazione pacco 1.1 deg | spigolo basso z=0.612
+[pinocchio_controller_node-2] [INFO] [1796900427.912079674] [pinocchio_controller_node]: lift: rot mano dx 9.5 deg | inclinazione pacco 1.4 deg | spigolo basso z=0.611
+[pinocchio_controller_node-2] [INFO] [1796900428.215905111] [pinocchio_controller_node]: lift: rot mano dx 12.7 deg | inclinazione pacco 0.8 deg | spigolo basso z=0.611
+[pinocchio_controller_node-2] [INFO] [1796900428.511837855] [pinocchio_controller_node]: lift: rot mano dx 15.1 deg | inclinazione pacco 0.8 deg | spigolo basso z=0.611
+[pinocchio_controller_node-2] [INFO] [1796900428.815706701] [pinocchio_controller_node]: lift: rot mano dx 16.5 deg | inclinazione pacco 1.6 deg | spigolo basso z=0.611
+[pinocchio_controller_node-2] [INFO] [1796900429.091546719] [pinocchio_controller_node]: lift: rot mano dx 16.4 deg | inclinazione pacco 3.1 deg | spigolo basso z=0.609
+[pinocchio_controller_node-2] [INFO] [1796900429.365432660] [pinocchio_controller_node]: lift: rot mano dx 14.7 deg | inclinazione pacco 5.5 deg | spigolo basso z=0.608
+[pinocchio_controller_node-2] [INFO] [1796900429.633426063] [pinocchio_controller_node]: lift: rot mano dx 12.6 deg | inclinazione pacco 8.6 deg | spigolo basso z=0.606
+[pinocchio_controller_node-2] [INFO] [1796900429.933233425] [pinocchio_controller_node]: lift: rot mano dx 12.6 deg | inclinazione pacco 11.9 deg | spigolo basso z=0.605
+[pinocchio_controller_node-2] [INFO] [1796900430.191228909] [pinocchio_controller_node]: lift: rot mano dx 15.1 deg | inclinazione pacco 15.1 deg | spigolo basso z=0.609
+[pinocchio_controller_node-2] [INFO] [1796900430.485066418] [pinocchio_controller_node]: lift: rot mano dx 18.1 deg | inclinazione pacco 17.5 deg | spigolo basso z=0.618
+[pinocchio_controller_node-2] [INFO] [1796900430.766935252] [pinocchio_controller_node]: lift: rot mano dx 20.1 deg | inclinazione pacco 18.9 deg | spigolo basso z=0.623
+[pinocchio_controller_node-2] [INFO] [1796900431.044800623] [pinocchio_controller_node]: lift: rot mano dx 20.8 deg | inclinazione pacco 19.6 deg | spigolo basso z=0.628
+[pinocchio_controller_node-2] [INFO] [1796900431.352758504] [pinocchio_controller_node]: lift: rot mano dx 20.5 deg | inclinazione pacco 19.7 deg | spigolo basso z=0.631
+[pinocchio_controller_node-2] [INFO] [1796900431.656662319] [pinocchio_controller_node]: lift: rot mano dx 19.6 deg | inclinazione pacco 19.3 deg | spigolo basso z=0.635
+[pinocchio_controller_node-2] [INFO] [1796900431.954574303] [pinocchio_controller_node]: lift: rot mano dx 18.4 deg | inclinazione pacco 18.3 deg | spigolo basso z=0.641
+[pinocchio_controller_node-2] [INFO] [1796900432.280435596] [pinocchio_controller_node]: lift: rot mano dx 16.8 deg | inclinazione pacco 16.8 deg | spigolo basso z=0.647
+[pinocchio_controller_node-2] [INFO] [1796900432.596315518] [pinocchio_controller_node]: lift: rot mano dx 14.8 deg | inclinazione pacco 14.7 deg | spigolo basso z=0.650
+[pinocchio_controller_node-2] [INFO] [1796900432.918217420] [pinocchio_controller_node]: lift: rot mano dx 12.5 deg | inclinazione pacco 12.5 deg | spigolo basso z=0.653
+[pinocchio_controller_node-2] [INFO] [1796900433.200212486] [pinocchio_controller_node]: presa riuscita: pacco sollevato (senza livellamento), inclinazione 10.428134 deg
+[delivery_manager-4] [INFO] [1796900433.200596430] [delivery_manager]: fase: allontanamento dal tavolo
+[delivery_manager-4] [INFO] [1796900433.200744708] [delivery_manager]: allontanamento: 0.00 / 0.60 m
+[pinocchio_controller_node-2] [INFO] [1796900433.210111162] [pinocchio_controller_node]: trasporto: pacco 3.4 | bacino -0.0 | torso-bacino 9.6 | pacco-torso 13.0 deg
+[pinocchio_controller_node-2] [INFO] [1796900433.493940000] [pinocchio_controller_node]: trasporto: pacco 1.6 | bacino -0.0 | torso-bacino 1.1 | pacco-torso 2.7 deg
+[pinocchio_controller_node-2] [INFO] [1796900433.765915606] [pinocchio_controller_node]: trasporto: pacco 2.0 | bacino -0.0 | torso-bacino -3.3 | pacco-torso -1.2 deg
+[pinocchio_controller_node-2] [INFO] [1796900434.009820426] [pinocchio_controller_node]: trasporto: pacco 4.9 | bacino -0.0 | torso-bacino -4.5 | pacco-torso 0.4 deg
+[pinocchio_controller_node-2] [INFO] [1796900434.261697595] [pinocchio_controller_node]: trasporto: pacco 9.8 | bacino -0.0 | torso-bacino -5.1 | pacco-torso 4.7 deg
+[pinocchio_controller_node-2] [INFO] [1796900434.527657069] [pinocchio_controller_node]: trasporto: pacco 15.7 | bacino -0.0 | torso-bacino -5.5 | pacco-torso 10.1 deg
+[delivery_manager-4] [INFO] [1796900434.556036233] [delivery_manager]: allontanamento: 0.10 / 0.60 m
+[pinocchio_controller_node-2] [INFO] [1796900434.767568331] [pinocchio_controller_node]: trasporto: pacco 21.5 | bacino -0.0 | torso-bacino -5.5 | pacco-torso 15.9 deg
+[pinocchio_controller_node-2] [INFO] [1796900435.003538322] [pinocchio_controller_node]: trasporto: pacco 26.2 | bacino -0.0 | torso-bacino -5.6 | pacco-torso 20.7 deg
+[pinocchio_controller_node-2] [INFO] [1796900435.251447771] [pinocchio_controller_node]: trasporto: pacco 29.4 | bacino -0.0 | torso-bacino -5.8 | pacco-torso 23.7 deg
+[pinocchio_controller_node-2] [INFO] [1796900435.523328354] [pinocchio_controller_node]: trasporto: pacco 30.6 | bacino -0.0 | torso-bacino -5.4 | pacco-torso 25.2 deg
+[pinocchio_controller_node-2] [INFO] [1796900435.807281380] [pinocchio_controller_node]: trasporto: pacco 29.9 | bacino -0.0 | torso-bacino -5.3 | pacco-torso 24.8 deg
+[delivery_manager-4] [INFO] [1796900435.860774924] [delivery_manager]: allontanamento: 0.02 / 0.60 m
+[pinocchio_controller_node-2] [INFO] [1796900436.101152486] [pinocchio_controller_node]: trasporto: pacco 27.8 | bacino -0.0 | torso-bacino -5.5 | pacco-torso 22.5 deg
+[pinocchio_controller_node-2] [INFO] [1796900436.351221328] [pinocchio_controller_node]: trasporto: pacco 25.2 | bacino -0.0 | torso-bacino -5.2 | pacco-torso 20.2 deg
+[pinocchio_controller_node-2] [INFO] [1796900436.611946021] [pinocchio_controller_node]: trasporto: pacco 22.6 | bacino -0.0 | torso-bacino -5.1 | pacco-torso 17.8 deg
+[pinocchio_controller_node-2] [INFO] [1796900436.893080688] [pinocchio_controller_node]: trasporto: pacco 20.7 | bacino -0.0 | torso-bacino -5.4 | pacco-torso 15.7 deg
+[pinocchio_controller_node-2] [INFO] [1796900437.154924938] [pinocchio_controller_node]: trasporto: pacco 19.7 | bacino -0.0 | torso-bacino -5.1 | pacco-torso 14.7 deg
+[delivery_manager-4] [INFO] [1796900437.215730897] [delivery_manager]: allontanamento: 0.06 / 0.60 m
+[pinocchio_controller_node-2] [INFO] [1796900437.438796390] [pinocchio_controller_node]: trasporto: pacco 19.3 | bacino -0.0 | torso-bacino -5.0 | pacco-torso 14.3 deg
+[pinocchio_controller_node-2] [INFO] [1796900437.710751756] [pinocchio_controller_node]: trasporto: pacco 19.3 | bacino -0.0 | torso-bacino -5.3 | pacco-torso 14.0 deg
+[pinocchio_controller_node-2] [INFO] [1796900437.962650880] [pinocchio_controller_node]: trasporto: pacco 19.2 | bacino -0.0 | torso-bacino -5.1 | pacco-torso 14.1 deg
+[pinocchio_controller_node-2] [INFO] [1796900438.186553968] [pinocchio_controller_node]: trasporto: pacco 18.8 | bacino -0.0 | torso-bacino -5.2 | pacco-torso 13.6 deg
+[pinocchio_controller_node-2] [INFO] [1796900438.422464700] [pinocchio_controller_node]: trasporto: pacco 18.0 | bacino -0.0 | torso-bacino -5.7 | pacco-torso 12.3 deg
+[delivery_manager-4] [INFO] [1796900438.469958439] [delivery_manager]: allontanamento: 0.14 / 0.60 m
+[pinocchio_controller_node-2] [INFO] [1796900438.680435433] [pinocchio_controller_node]: trasporto: pacco 17.1 | bacino -0.0 | torso-bacino -5.7 | pacco-torso 11.4 deg
+[pinocchio_controller_node-2] [INFO] [1796900438.934338799] [pinocchio_controller_node]: trasporto: pacco 16.2 | bacino -0.0 | torso-bacino -5.8 | pacco-torso 10.4 deg
+[pinocchio_controller_node-2] [INFO] [1796900439.186406977] [pinocchio_controller_node]: trasporto: pacco 15.5 | bacino -0.0 | torso-bacino -6.0 | pacco-torso 9.6 deg
+[pinocchio_controller_node-2] [INFO] [1796900439.415296771] [pinocchio_controller_node]: trasporto: pacco 15.2 | bacino -0.0 | torso-bacino -5.5 | pacco-torso 9.7 deg
+[pinocchio_controller_node-2] [INFO] [1796900439.672248466] [pinocchio_controller_node]: trasporto: pacco 15.3 | bacino -0.0 | torso-bacino -5.3 | pacco-torso 10.0 deg
+[delivery_manager-4] [INFO] [1796900439.724345578] [delivery_manager]: allontanamento: 0.23 / 0.60 m
+[pinocchio_controller_node-2] [INFO] [1796900439.908132800] [pinocchio_controller_node]: trasporto: pacco 15.9 | bacino -0.0 | torso-bacino -5.5 | pacco-torso 10.4 deg
+[pinocchio_controller_node-2] [INFO] [1796900440.181201346] [pinocchio_controller_node]: trasporto: pacco 17.1 | bacino -0.0 | torso-bacino -5.2 | pacco-torso 11.9 deg
+[pinocchio_controller_node-2] [INFO] [1796900440.459955987] [pinocchio_controller_node]: trasporto: pacco 18.7 | bacino -0.0 | torso-bacino -5.1 | pacco-torso 13.6 deg
+[pinocchio_controller_node-2] [INFO] [1796900440.739986555] [pinocchio_controller_node]: trasporto: pacco 20.6 | bacino -0.0 | torso-bacino -5.4 | pacco-torso 15.3 deg
+[pinocchio_controller_node-2] [INFO] [1796900441.003881277] [pinocchio_controller_node]: trasporto: pacco 22.4 | bacino -0.0 | torso-bacino -5.1 | pacco-torso 17.4 deg
+[delivery_manager-4] [INFO] [1796900441.079941950] [delivery_manager]: allontanamento: 0.33 / 0.60 m
+[pinocchio_controller_node-2] [INFO] [1796900441.412153307] [pinocchio_controller_node]: trasporto: pacco 24.0 | bacino -0.0 | torso-bacino -5.1 | pacco-torso 18.9 deg
+[pinocchio_controller_node-2] [INFO] [1796900442.655769722] [pinocchio_controller_node]: trasporto: pacco 25.3 | bacino -0.0 | torso-bacino -5.6 | pacco-torso 19.8 deg
+[pinocchio_controller_node-2] [INFO] [1796900444.183468842] [pinocchio_controller_node]: trasporto: pacco 26.1 | bacino -0.0 | torso-bacino -5.5 | pacco-torso 20.7 deg
+[pinocchio_controller_node-2] [INFO] [1796900445.168763910] [pinocchio_controller_node]: trasporto: pacco 26.3 | bacino -0.0 | torso-bacino -5.5 | pacco-torso 21.0 deg
+[pinocchio_controller_node-2] [INFO] [1796900445.996945166] [pinocchio_controller_node]: trasporto: pacco 25.9 | bacino -0.0 | torso-bacino -5.7 | pacco-torso 20.3 deg
+[delivery_manager-4] [INFO] [1796900446.181521770] [delivery_manager]: allontanamento: 0.40 / 0.60 m
+[pinocchio_controller_node-2] [INFO] [1796900446.478766254] [pinocchio_controller_node]: trasporto: pacco 24.9 | bacino -0.0 | torso-bacino -5.3 | pacco-torso 19.6 deg
+[pinocchio_controller_node-2] [INFO] [1796900446.826652624] [pinocchio_controller_node]: trasporto: pacco 23.3 | bacino -0.0 | torso-bacino -5.3 | pacco-torso 18.0 deg
+[pinocchio_controller_node-2] [INFO] [1796900447.160541878] [pinocchio_controller_node]: trasporto: pacco 21.3 | bacino -0.0 | torso-bacino -5.6 | pacco-torso 15.8 deg
+[pinocchio_controller_node-2] [INFO] [1796900447.518440937] [pinocchio_controller_node]: trasporto: pacco 19.3 | bacino -0.0 | torso-bacino -5.3 | pacco-torso 14.0 deg
+[pinocchio_controller_node-2] [INFO] [1796900447.850430655] [pinocchio_controller_node]: trasporto: pacco 17.5 | bacino -0.0 | torso-bacino -5.2 | pacco-torso 12.3 deg
+[delivery_manager-4] [INFO] [1796900447.989384444] [delivery_manager]: allontanamento: 0.48 / 0.60 m
+[pinocchio_controller_node-2] [INFO] [1796900448.158408012] [pinocchio_controller_node]: trasporto: pacco 16.0 | bacino -0.0 | torso-bacino -5.4 | pacco-torso 10.7 deg
+[pinocchio_controller_node-2] [INFO] [1796900448.422281594] [pinocchio_controller_node]: trasporto: pacco 15.2 | bacino -0.0 | torso-bacino -5.0 | pacco-torso 10.2 deg
+[pinocchio_controller_node-2] [INFO] [1796900448.686260765] [pinocchio_controller_node]: trasporto: pacco 14.9 | bacino -0.0 | torso-bacino -5.0 | pacco-torso 9.9 deg
+[pinocchio_controller_node-2] [INFO] [1796900448.944254848] [pinocchio_controller_node]: trasporto: pacco 15.3 | bacino -0.0 | torso-bacino -5.4 | pacco-torso 9.9 deg
+[pinocchio_controller_node-2] [INFO] [1796900449.224179463] [pinocchio_controller_node]: trasporto: pacco 16.3 | bacino -0.0 | torso-bacino -5.3 | pacco-torso 11.0 deg
+[delivery_manager-4] [INFO] [1796900449.394765910] [delivery_manager]: allontanamento: 0.55 / 0.60 m
+[pinocchio_controller_node-2] [INFO] [1796900449.510140823] [pinocchio_controller_node]: trasporto: pacco 17.5 | bacino -0.0 | torso-bacino -5.3 | pacco-torso 12.2 deg
+[pinocchio_controller_node-2] [INFO] [1796900449.768088454] [pinocchio_controller_node]: trasporto: pacco 18.9 | bacino -0.0 | torso-bacino -5.6 | pacco-torso 13.3 deg
+[pinocchio_controller_node-2] [INFO] [1796900450.048086904] [pinocchio_controller_node]: trasporto: pacco 20.3 | bacino -0.0 | torso-bacino -5.3 | pacco-torso 15.0 deg
+[pinocchio_controller_node-2] [INFO] [1796900450.343976259] [pinocchio_controller_node]: trasporto: pacco 21.3 | bacino -0.0 | torso-bacino -5.3 | pacco-torso 15.9 deg
+[pinocchio_controller_node-2] [INFO] [1796900450.591982604] [pinocchio_controller_node]: trasporto: pacco 22.0 | bacino -0.0 | torso-bacino -5.7 | pacco-torso 16.3 deg
+[pinocchio_controller_node-2] [INFO] [1796900450.855888063] [pinocchio_controller_node]: trasporto: pacco 22.3 | bacino -0.0 | torso-bacino -5.4 | pacco-torso 16.9 deg
+[pinocchio_controller_node-2] [INFO] [1796900451.085851684] [pinocchio_controller_node]: trasporto: pacco 22.3 | bacino -0.0 | torso-bacino -5.3 | pacco-torso 16.9 deg
+[pinocchio_controller_node-2] [INFO] [1796900451.309898771] [pinocchio_controller_node]: trasporto: pacco 22.0 | bacino -0.0 | torso-bacino -5.5 | pacco-torso 16.5 deg
+[pinocchio_controller_node-2] [INFO] [1796900451.523771138] [pinocchio_controller_node]: trasporto: pacco 21.6 | bacino -0.0 | torso-bacino -5.1 | pacco-torso 16.5 deg
+[pinocchio_controller_node-2] [INFO] [1796900451.735754595] [pinocchio_controller_node]: trasporto: pacco 21.1 | bacino -0.0 | torso-bacino -5.2 | pacco-torso 15.9 deg
+[pinocchio_controller_node-2] [INFO] [1796900451.957760719] [pinocchio_controller_node]: trasporto: pacco 20.7 | bacino -0.0 | torso-bacino -5.5 | pacco-torso 15.2 deg
+[pinocchio_controller_node-2] [INFO] [1796900452.187682688] [pinocchio_controller_node]: trasporto: pacco 20.6 | bacino -0.0 | torso-bacino -5.3 | pacco-torso 15.3 deg
+[delivery_manager-4] [INFO] [1796900452.403724760] [delivery_manager]: fase: navigazione verso la destinazione
+[component_container_isolated-1] [INFO] [1796900452.404685123] [bt_navigator]: Begin navigating from current location (-7.09, 4.40) to (-2.75, 8.70)
+[pinocchio_controller_node-2] [INFO] [1796900452.423677878] [pinocchio_controller_node]: trasporto: pacco 20.5 | bacino -0.0 | torso-bacino -5.2 | pacco-torso 15.4 deg
+[component_container_isolated-1] [INFO] [1796900452.425248553] [controller_server]: Received a goal, begin computing control effort.
+[pinocchio_controller_node-2] [INFO] [1796900452.667610819] [pinocchio_controller_node]: trasporto: pacco 20.5 | bacino -0.0 | torso-bacino -5.4 | pacco-torso 15.2 deg
+[pinocchio_controller_node-2] [INFO] [1796900452.901591139] [pinocchio_controller_node]: trasporto: pacco 20.5 | bacino -0.0 | torso-bacino -5.5 | pacco-torso 15.0 deg
+[pinocchio_controller_node-2] [INFO] [1796900453.149677902] [pinocchio_controller_node]: trasporto: pacco 20.5 | bacino -0.0 | torso-bacino -5.6 | pacco-torso 14.9 deg
+[pinocchio_controller_node-2] [INFO] [1796900453.397545088] [pinocchio_controller_node]: trasporto: pacco 20.3 | bacino -0.0 | torso-bacino -5.7 | pacco-torso 14.7 deg
+[component_container_isolated-1] [INFO] [1796900453.525384447] [controller_server]: Passing new path to controller.
+[pinocchio_controller_node-2] [INFO] [1796900453.663469543] [pinocchio_controller_node]: trasporto: pacco 20.1 | bacino -0.0 | torso-bacino -5.7 | pacco-torso 14.3 deg
+[pinocchio_controller_node-2] [INFO] [1796900453.891488461] [pinocchio_controller_node]: trasporto: pacco 19.7 | bacino -0.0 | torso-bacino -5.8 | pacco-torso 13.9 deg
+[pinocchio_controller_node-2] [INFO] [1796900454.133411709] [pinocchio_controller_node]: trasporto: pacco 19.2 | bacino -0.0 | torso-bacino -5.8 | pacco-torso 13.4 deg
+[pinocchio_controller_node-2] [INFO] [1796900454.378931069] [pinocchio_controller_node]: trasporto: pacco 18.8 | bacino -0.0 | torso-bacino -5.8 | pacco-torso 13.0 deg
+[component_container_isolated-1] [INFO] [1796900454.525376460] [controller_server]: Passing new path to controller.
+[pinocchio_controller_node-2] [INFO] [1796900454.619437627] [pinocchio_controller_node]: trasporto: pacco 18.5 | bacino -0.0 | torso-bacino -5.7 | pacco-torso 12.8 deg
+[pinocchio_controller_node-2] [INFO] [1796900454.849285534] [pinocchio_controller_node]: trasporto: pacco 18.4 | bacino -0.0 | torso-bacino -5.4 | pacco-torso 13.0 deg
+[pinocchio_controller_node-2] [INFO] [1796900455.073252988] [pinocchio_controller_node]: trasporto: pacco 18.5 | bacino -0.0 | torso-bacino -5.6 | pacco-torso 12.8 deg
+[pinocchio_controller_node-2] [INFO] [1796900455.293264077] [pinocchio_controller_node]: trasporto: pacco 18.9 | bacino -0.0 | torso-bacino -5.5 | pacco-torso 13.4 deg
+[component_container_isolated-1] [INFO] [1796900455.525390516] [controller_server]: Passing new path to controller.
+[pinocchio_controller_node-2] [INFO] [1796900455.531194354] [pinocchio_controller_node]: trasporto: pacco 19.5 | bacino -0.0 | torso-bacino -5.2 | pacco-torso 14.4 deg
+[pinocchio_controller_node-2] [INFO] [1796900455.757258055] [pinocchio_controller_node]: trasporto: pacco 20.3 | bacino -0.0 | torso-bacino -5.4 | pacco-torso 14.9 deg
+[pinocchio_controller_node-2] [INFO] [1796900455.999122508] [pinocchio_controller_node]: trasporto: pacco 21.0 | bacino -0.0 | torso-bacino -5.5 | pacco-torso 15.5 deg
+[pinocchio_controller_node-2] [INFO] [1796900456.225056630] [pinocchio_controller_node]: trasporto: pacco 21.6 | bacino -0.0 | torso-bacino -5.4 | pacco-torso 16.3 deg
+[pinocchio_controller_node-2] [INFO] [1796900456.453125665] [pinocchio_controller_node]: trasporto: pacco 22.0 | bacino -0.0 | torso-bacino -5.7 | pacco-torso 16.3 deg
+[component_container_isolated-1] [INFO] [1796900456.625371358] [controller_server]: Passing new path to controller.
+[pinocchio_controller_node-2] [INFO] [1796900456.713053693] [pinocchio_controller_node]: trasporto: pacco 22.3 | bacino -0.0 | torso-bacino -5.6 | pacco-torso 16.7 deg
+[pinocchio_controller_node-2] [INFO] [1796900456.971051209] [pinocchio_controller_node]: trasporto: pacco 22.3 | bacino -0.0 | torso-bacino -5.3 | pacco-torso 17.0 deg
+[pinocchio_controller_node-2] [INFO] [1796900457.219318961] [pinocchio_controller_node]: trasporto: pacco 22.2 | bacino -0.0 | torso-bacino -5.5 | pacco-torso 16.7 deg
+[pinocchio_controller_node-2] [INFO] [1796900457.497125990] [pinocchio_controller_node]: trasporto: pacco 21.8 | bacino -0.0 | torso-bacino -5.5 | pacco-torso 16.3 deg
+[component_container_isolated-1] [INFO] [1796900457.625378020] [controller_server]: Passing new path to controller.
+[pinocchio_controller_node-2] [INFO] [1796900457.746968425] [pinocchio_controller_node]: trasporto: pacco 21.3 | bacino -0.0 | torso-bacino -5.4 | pacco-torso 15.9 deg
+[pinocchio_controller_node-2] [INFO] [1796900457.975035000] [pinocchio_controller_node]: trasporto: pacco 20.7 | bacino -0.0 | torso-bacino -5.6 | pacco-torso 15.1 deg
+[pinocchio_controller_node-2] [INFO] [1796900458.209821414] [pinocchio_controller_node]: trasporto: pacco 20.3 | bacino -0.0 | torso-bacino -5.5 | pacco-torso 14.8 deg
+[pinocchio_controller_node-2] [INFO] [1796900458.455020314] [pinocchio_controller_node]: trasporto: pacco 20.0 | bacino -0.0 | torso-bacino -5.2 | pacco-torso 14.9 deg
+[component_container_isolated-1] [INFO] [1796900458.625384815] [controller_server]: Passing new path to controller.
+[pinocchio_controller_node-2] [INFO] [1796900458.708887066] [pinocchio_controller_node]: trasporto: pacco 19.9 | bacino -0.0 | torso-bacino -5.4 | pacco-torso 14.5 deg
+[pinocchio_controller_node-2] [INFO] [1796900458.948772296] [pinocchio_controller_node]: trasporto: pacco 19.8 | bacino -0.0 | torso-bacino -5.4 | pacco-torso 14.4 deg
+[pinocchio_controller_node-2] [INFO] [1796900459.172850930] [pinocchio_controller_node]: trasporto: pacco 19.6 | bacino -0.0 | torso-bacino -5.3 | pacco-torso 14.3 deg
+[pinocchio_controller_node-2] [INFO] [1796900459.412811069] [pinocchio_controller_node]: trasporto: pacco 19.3 | bacino -0.0 | torso-bacino -5.7 | pacco-torso 13.7 deg
+[component_container_isolated-1] [INFO] [1796900459.625371061] [controller_server]: Passing new path to controller.
+[pinocchio_controller_node-2] [INFO] [1796900459.648775923] [pinocchio_controller_node]: trasporto: pacco 19.2 | bacino -0.0 | torso-bacino -5.5 | pacco-torso 13.6 deg
+[pinocchio_controller_node-2] [INFO] [1796900459.886759777] [pinocchio_controller_node]: trasporto: pacco 19.1 | bacino -0.0 | torso-bacino -5.3 | pacco-torso 13.8 deg
+[pinocchio_controller_node-2] [INFO] [1796900460.124749466] [pinocchio_controller_node]: trasporto: pacco 19.0 | bacino -0.0 | torso-bacino -5.4 | pacco-torso 13.6 deg
+[pinocchio_controller_node-2] [INFO] [1796900460.358679821] [pinocchio_controller_node]: trasporto: pacco 19.0 | bacino -0.0 | torso-bacino -5.4 | pacco-torso 13.6 deg
+[pinocchio_controller_node-2] [INFO] [1796900460.582676112] [pinocchio_controller_node]: trasporto: pacco 19.1 | bacino -0.0 | torso-bacino -5.4 | pacco-torso 13.7 deg
+[component_container_isolated-1] [INFO] [1796900460.725378836] [controller_server]: Passing new path to controller.
+[pinocchio_controller_node-2] [INFO] [1796900460.811307376] [pinocchio_controller_node]: trasporto: pacco 19.2 | bacino -0.0 | torso-bacino -5.6 | pacco-torso 13.6 deg
+[pinocchio_controller_node-2] [INFO] [1796900461.084593283] [pinocchio_controller_node]: trasporto: pacco 19.6 | bacino -0.0 | torso-bacino -5.5 | pacco-torso 14.1 deg
+[pinocchio_controller_node-2] [INFO] [1796900461.320560945] [pinocchio_controller_node]: trasporto: pacco 20.1 | bacino -0.0 | torso-bacino -5.3 | pacco-torso 14.9 deg
+[pinocchio_controller_node-2] [INFO] [1796900461.558534001] [pinocchio_controller_node]: trasporto: pacco 20.7 | bacino -0.0 | torso-bacino -5.5 | pacco-torso 15.2 deg
+[component_container_isolated-1] [INFO] [1796900461.725373231] [controller_server]: Passing new path to controller.
+[pinocchio_controller_node-2] [INFO] [1796900461.772055809] [pinocchio_controller_node]: trasporto: pacco 21.3 | bacino -0.0 | torso-bacino -5.4 | pacco-torso 15.8 deg
