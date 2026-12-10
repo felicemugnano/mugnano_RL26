@@ -72,15 +72,46 @@ ros2 pkg list
 The script will prompt you for three inputs:
 1. **Image Name**: Select the Docker image you created during the build process.
 2. **Container Name**: Choose any name you prefer for your new container.
-3. **Shared Folder Path**: Specify the local directory that will be mounted to the container. Any modifications made here will sync in real-time. 
-   * *Recommended path:* `Desktop/<surname>_rl26/src`
+3. **Shared Folder Path**: Specify the path to the src directory containing the developed ROS 2 packages.
+   * *Necessary path:* `<path to the folder where repository was downloaded>/mugnano_RL26/src`
 
 
-### Testing the Container Volume (Shared Folder)
-Once you have answered all three prompts, the container will launch with a direct link to your local folder. To verify that the shared volume is working correctly, run:
+### The First Run: Keyboard Teleoperation
+
+Once the packages have been placed in the `src` directory of the ROS 2 workspace (i.e. `~/ros2_ws/src`), we need to build the packages and source the workspace environment in the current terminal:
 
 ```sh
-touch prove.txt
+colcon build
+source install/setup.bash
 ```
 
-This will create a file inside the container. Check your local folder on your computer: you should see `prove.txt` appear there. Any changes you make to this file (locally or inside the container) will update instantly in both environments. If it happens the connection has been succesful.
+At this point, we are ready to run the robot control nodes for the first time.
+
+**Important: From now on, always start the controller node first and then launch the simulation.**
+
+Let's open the first terminal and start the controller node:
+
+```sh
+ros2 run pinocchio_controller pinocchio_controller_node
+```
+
+Then, open a second terminal and launch the Gazebo simulation, including all the required nodes (bridges, spawners, etc.):
+
+```sh
+ros2 launch g1_description gazebo_launchfile.py
+```
+
+At this point, the robot will be spawned in Gazebo, and the effort controller will take control of the robot to keep it standing.
+
+We can also command the robot's motion by publishing velocity commands on the `cmd_vel` topic.
+
+To do so, we can use the `teleop_twist_keyboard` package, included in the standard ROS 2 packages. Open a third terminal and run:
+
+```sh
+ros2 run teleop_twist_keyboard teleop_twist_keyboard --ros-args -p speed:=0.2
+```
+
+This allows us to control the robot's movement directly from the keyboard.
+
+
+
