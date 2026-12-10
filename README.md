@@ -1,23 +1,25 @@
 # Robotics Lab 2026 - Exam Project: Humanoid G1 of Unitree
 ### Overview
 
-This repository contains the scripts required to control the Unitree G1 humanoid robot, whose model can be found at the following link:
+This repository contains the scripts and packages required to control the **Unitree G1 humanoid robot**. The robot model is available at the following link:
 
-```sh
 https://www.urdfhub.com/robots/unitree-g1
-```
 
-In particular, this repository contains two self-developed ROS 2 packages:
+In particular, this repository includes three self-developed ROS 2 packages:
 
 1. `g1_description`
 2. `pinocchio_controller`
+3. `g1_msgs_for_walk`
 
-These packages implement the control architecture, from low-level to high-level control, enabling the robot to navigate a given map and perform object-grasping tasks.
+Together, these packages implement the robot's control architecture, ranging from low-level control to high-level planning and decision-making. The overall system enables the robot to navigate a given environment and perform object-grasping tasks.
 
-To achieve this, several additional packages have been included in the Dockerfile compared to the standard configuration. Among these are **ProxSuite**, used to solve the QP and MPC optimization problems employed by the high-level controller, and **Pinocchio**, which is used instead of the more traditional `ros2_kdl`.
+To support the proposed architecture, several additional dependencies have been included in the Dockerfile compared to the standard ROS 2 configuration.
 
-The choice of Pinocchio is motivated by the robot's kinematic structure, which consists of multiple open kinematic chains originating from the pelvis. Pinocchio is particularly well suited to handling this type of robotic structure and provides the tools required for its modelling and control.
+Among these dependencies, **ProxSuite** is used to solve the Quadratic Programming (QP) and Model Predictive Control (MPC) optimization problems involved in the high-level controller, while **Pinocchio** is used as the robot modelling and kinematics library, instead of the more traditional `KDL` implementation.
 
+The choice of Pinocchio is motivated by the robot's kinematic structure, which includes multiple kinematic chains originating from the pelvis, together with a floating base. Pinocchio provides efficient tools for modelling and computing the kinematic and dynamic quantities required to implement the whole-body control architecture.
+
+**For this reason, it is strongly recommended to rebuild the Docker container** if an existing container image was created using an older version of the repository or does not include the required dependencies. This ensures that all packages and libraries specified in the Dockerfile are correctly installed and available.
 
 ### Prerequisites
 To download and set up the Docker scripts, follow these three steps:
@@ -114,4 +116,115 @@ ros2 run teleop_twist_keyboard teleop_twist_keyboard --ros-args -p speed:=0.2
 This allows us to control the robot's movement directly from the keyboard.
 
 
+### Autonomous Navigation: Mapping the Environment with SLAM
+
+At this point, we have seen how the robot can move around the map using keyboard teleoperation. However, our ultimate goal is to enable the robot to navigate autonomously within the environment.
+
+The first step towards autonomous navigation is to build a map of the environment. To achieve this, we use the **SLAM Toolbox** package, which allows the robot to simultaneously localize itself and create a map of its surroundings.
+
+To run the SLAM algorithm, we need to start the SLAM node, the controller, and all the nodes required for the simulation, as we did in the previous section.
+
+This time, instead of starting the controller node directly, we use a dedicated launch file that starts the controller and the SLAM-related nodes.
+
+In particular, open the first terminal and run:
+
+```sh
+ros2 launch pinocchio_controller g1_slam.launch.py
+```
+
+Then, open a second terminal and start the Gazebo simulation, as before:
+
+```sh
+ros2 launch g1_description gazebo_launchfile.py
+```
+
+Finally, open a third terminal to control the robot manually and explore the environment using the `teleop_twist_keyboard` package:
+
+```sh
+ros2 run teleop_twist_keyboard teleop_twist_keyboard --ros-args -p speed:=0.2
+```
+
+Once the environment has been completely explored and the map is ready, we can save it using the following command:
+
+```sh
+ros2 run nav2_map_server map_saver_cli -f ~/<path>/<map_name>
+```
+
+The resulting map will be saved at the specified path and can then be used for autonomous navigation with Nav2.
+
+## Autonomous Navigation: Mapping the Environment with SLAM and Nav2
+
+Everything we have seen so far has been performed using the `teleop_twist_keyboard` package rather than Nav2's autonomous navigation capabilities.
+
+At this stage, instead of manually controlling the robot to explore the environment, we want to be able to send navigation goals and let Nav2 autonomously move the robot towards them.
+
+In this configuration, navigation does not rely on a previously generated static map. Instead, **SLAM provides Nav2 with an updated map at runtime**, allowing the robot to navigate while the environment is progressively explored and the map is being built.
+
+To launch the SLAM and Nav2 nodes, open the first terminal and run:
+
+```sh
+ros2 launch pinocchio_controller g1_nav_slam.launch.py
+```
+
+Then, open a second terminal and start the Gazebo simulation, as before:
+
+```sh
+ros2 launch g1_description gazebo_launchfile.py
+```
+
+Once both systems are running, open RViz. It is now possible to send navigation goals using either the **Nav2 Goal** plugin or the **2D Goal Pose** tool.
+
+The robot will then autonomously navigate towards the selected goals, progressively exploring the environment and building the map, without requiring manual velocity commands through `teleop_twist_keyboard`.
+
+### Autonomous Exploration
+
+The next step is to make the exploration process completely autonomous, eliminating the need to manually select navigation goals.
+
+To achieve this, we use the **Explore** package, which has been cloned into the repository's `src` directory. This package implements an exploration algorithm that allows the robot to autonomously identify and navigate towards unexplored regions of the environment. By repeatedly selecting new exploration goals, the robot progressively builds a complete map.
+
+To start the autonomous exploration process, open the first terminal and run:
+
+```sh
+ros2 launch pinocchio_controller g1_explore.launch.py
+```
+
+Then, open a second terminal and start the Gazebo simulation:
+
+```sh
+ros2 launch g1_description gazebo_launchfile.py
+```
+
+Once the exploration process is complete and the environment has been mapped, the resulting map can be saved using the following command:
+
+```sh
+ros2 run nav2_map_server map_saver_cli -f ~/<path>/<map_name>
+```
+
+The saved map can subsequently be loaded and used for autonomous navigation with Nav2, without having to run SLAM again.
+
+
+### The Delivery task
+At the end of the day what we want to do isin general to perform a task with this robot , in order to this the idea is that the robot had to go from the spawn to a certain package target and then it had to grasp the package and bring it into another place.
+
+For do this have been prepared an Action Goal to the Robot that we can perform once we have activated the Nav2 and we can navigate the map
+
+(It's possible to do it after the complete knownoladge of the map in the prevus cases with the NAv2 acrivated) or instead it's possible to run the last Launchfile prepared in order to this with the static (saved).
+
+In particular, open the first terminal and run:
+
+```sh
+ros2 launch pinocchio_controller g1_navigation.launch.py
+```
+
+Then, open a second terminal and start the Gazebo simulation, as before:
+
+```sh
+ros2 launch g1_description gazebo_launchfile.py
+```
+
+Finally, open a third terminal to control the robot manually and explore the environment using the `teleop_twist_keyboard` package:
+
+```sh
+ros2 action send_goal /deliver_package g1_msgs_for_walk/action/DeliverPackage "{destination: {header: {frame_id: 'map'}, pose: {position: {x: -2.70, y: 8.70, z: 0.0}, orientation: {z: 0.0, w: 1.0}}}, return_home: true}" --feedback
+```
 
