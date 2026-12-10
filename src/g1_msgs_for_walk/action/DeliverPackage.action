@@ -1,5 +1,5 @@
 # --- goal ---
-geometry_msgs/PoseStamped destination   # dove consegnare il pacco (frame map)
+string destination
 bool return_home                        # true = dopo la consegna torna alla posa di partenza
 ---
 # --- result ---

@@ -55,6 +55,11 @@ Or, if you are already inside the folder containing the script:
 ./docker_run_container.sh
 ```
 
+The script will prompt you for three inputs:
+1. **Image Name**: Select the Docker image you created during the build process.
+2. **Container Name**: Choose any name you prefer for your new container.
+3. **Shared Folder Path**: Specify the path to the src directory containing the developed ROS 2 packages.
+   * *Necessary path:* `<path to the folder where repository was downloaded>/mugnano_RL26/src`
 
 ### Testing the Installation
 After running the container, you can verify that the environment is working correctly by checking the ROS 2 distribution:
@@ -70,12 +75,6 @@ ros2 pkg list
 ```
 
 
-
-The script will prompt you for three inputs:
-1. **Image Name**: Select the Docker image you created during the build process.
-2. **Container Name**: Choose any name you prefer for your new container.
-3. **Shared Folder Path**: Specify the path to the src directory containing the developed ROS 2 packages.
-   * *Necessary path:* `<path to the folder where repository was downloaded>/mugnano_RL26/src`
 
 
 ### The First Run: Keyboard Teleoperation
@@ -116,6 +115,10 @@ ros2 run teleop_twist_keyboard teleop_twist_keyboard --ros-args -p speed:=0.2
 This allows us to control the robot's movement directly from the keyboard.
 
 
+
+
+
+
 ### Autonomous Navigation: Mapping the Environment with SLAM
 
 At this point, we have seen how the robot can move around the map using keyboard teleoperation. However, our ultimate goal is to enable the robot to navigate autonomously within the environment.
@@ -152,6 +155,11 @@ ros2 run nav2_map_server map_saver_cli -f ~/<path>/<map_name>
 
 The resulting map will be saved at the specified path and can then be used for autonomous navigation with Nav2.
 
+
+
+
+
+
 ## Autonomous Navigation: Mapping the Environment with SLAM and Nav2
 
 Everything we have seen so far has been performed using the `teleop_twist_keyboard` package rather than Nav2's autonomous navigation capabilities.
@@ -175,6 +183,10 @@ ros2 launch g1_description gazebo_launchfile.py
 Once both systems are running, open RViz. It is now possible to send navigation goals using either the **Nav2 Goal** plugin or the **2D Goal Pose** tool.
 
 The robot will then autonomously navigate towards the selected goals, progressively exploring the environment and building the map, without requiring manual velocity commands through `teleop_twist_keyboard`.
+
+
+
+
 
 ### Autonomous Exploration
 
@@ -203,14 +215,20 @@ ros2 run nav2_map_server map_saver_cli -f ~/<path>/<map_name>
 The saved map can subsequently be loaded and used for autonomous navigation with Nav2, without having to run SLAM again.
 
 
-### The Delivery task
-At the end of the day what we want to do isin general to perform a task with this robot , in order to this the idea is that the robot had to go from the spawn to a certain package target and then it had to grasp the package and bring it into another place.
+### The Delivery Task
 
-For do this have been prepared an Action Goal to the Robot that we can perform once we have activated the Nav2 and we can navigate the map
+Ultimately, the goal of this project is to perform a complete autonomous delivery task using the Unitree G1 humanoid robot.
 
-(It's possible to do it after the complete knownoladge of the map in the prevus cases with the NAv2 acrivated) or instead it's possible to run the last Launchfile prepared in order to this with the static (saved).
+The idea is to make the robot autonomously move from its initial spawn position to a predefined package location, detect and grasp the package, and finally transport it to another designated location.
 
-In particular, open the first terminal and run:
+To achieve this, a custom **ROS 2 Action Server** has been implemented. It allows us to trigger the entire delivery task through a single action goal, once Nav2 has been activated and the navigation system is ready.
+
+There are two possible ways to run this task:
+
+- **Using a previously built map:** if the environment has already been explored and the map has been saved, it is possible to launch the delivery system directly using the static map.
+- **Using an already running SLAM and Nav2 configuration:** alternatively, the delivery action can be triggered after the environment has been completely explored using the previous SLAM and Nav2 setup.
+
+For the first approach, open the first terminal and run:
 
 ```sh
 ros2 launch pinocchio_controller g1_navigation.launch.py
@@ -222,9 +240,27 @@ Then, open a second terminal and start the Gazebo simulation, as before:
 ros2 launch g1_description gazebo_launchfile.py
 ```
 
-Finally, open a third terminal to control the robot manually and explore the environment using the `teleop_twist_keyboard` package:
+Finally, open a third terminal and send a goal to the `/deliver_package` action server:
 
 ```sh
-ros2 action send_goal /deliver_package g1_msgs_for_walk/action/DeliverPackage "{destination: {header: {frame_id: 'map'}, pose: {position: {x: -2.70, y: 8.70, z: 0.0}, orientation: {z: 0.0, w: 1.0}}}, return_home: true}" --feedback
+ros2 action send_goal /deliver_package g1_msgs_for_walk/action/DeliverPackage "{destination: <desired_side>, return_home: <bool>}" --feedback
+```
+
+The action goal specifies the delivery destination (`BOTTOM or RIGHT`) and whether the robot should return to its initial position after completing the delivery (`return_home: true or fals`). The `--feedback` option allows us to monitor the execution progress of the action.
+
+**Note:** The initial position of the box is parametrically defined and can be modified to test different scenarios. This makes it possible to verify that the first navigation phase, from the robot's spawn position to the package, uses a dynamically computed navigation goal rather than a fixed one.
+
+In particular, the robot uses its onboard camera to detect an **ArUco marker** attached to the box. The detected marker provides the information needed to estimate the package position and consequently determine the navigation goal at runtime.
+
+To change de default position of the box use instead of the previus command with only `gazebo_launchfile.py`
+
+```sh
+ros2 launch g1_description gazebo_launchfile.py box_x:=<X> -p box_y:=<Y>
+```
+Notice that anyway the position of the box has to be a safe position (i.e. reachble from the robot and viewed by the camera)
+
+For example a safe position one is :
+```sh
+ros2 launch g1_description gazebo_launchfile.py box_x:=-8.2 box_y:=4.1
 ```
 

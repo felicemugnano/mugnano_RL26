@@ -2,6 +2,7 @@
 #include <atomic>
 #include <chrono>
 #include <cmath>
+#include <cctype>
 #include <functional>
 #include <future>
 #include <memory>
@@ -46,6 +47,13 @@ public:
   DeliveryManager()
   : Node("delivery_manager"), tf_buffer_(get_clock()), tf_listener_(tf_buffer_)
   {
+    // Posizione di atterraggio pacco
+    declare_parameter("drop_table_center_x", -1.0);
+    declare_parameter("drop_table_center_y", 9.0);
+    declare_parameter("drop_table_half_x", 1.0);
+    declare_parameter("drop_table_half_y", 1.0);
+    declare_parameter("drop_standoff", 1.0);   // distanza robot-faccia del tavolo [m]
+
     // navigazione verso il pacco
     approach_dx_ = declare_parameter<double>("approach_offset_x", 0.8);      // [m] in map
     approach_dy_ = declare_parameter<double>("approach_offset_y", 0.0);      // [m] in map
@@ -68,7 +76,7 @@ public:
     base_frame_ = declare_parameter<std::string>("base_frame", "base_footprint");
 
     // avvicinamento finale lungo X
-    final_dist_ = declare_parameter<double>("final_distance", 0.30);         // [m] pacco davanti
+    final_dist_ = declare_parameter<double>("final_distance", 0.3);         // [m] pacco davanti
     final_tol_ = declare_parameter<double>("final_tolerance", 0.05);         // [m]
     final_kp_ = declare_parameter<double>("final_kp", 0.5);                  // [1/s]
     final_vmax_ = declare_parameter<double>("final_vmax", 0.08);             // [m/s]
@@ -87,7 +95,7 @@ public:
     retreat_v_ = declare_parameter<double>("retreat_speed", 0.08);        // [m/s]
     retreat_timeout_ = declare_parameter<double>("retreat_timeout", 30.0); // [s]
 
-    drop_point_dist_ = declare_parameter<double>("drop_point_distance", 0.75);  // [m] dalla destinazione al punto di posa
+    drop_point_dist_ = declare_parameter<double>("drop_point_distance", 0.98);  // [m] dalla destinazione al punto di posa
 
     for (int c = 0; c < 2; ++c) {
       last_marker_time_[c] = rclcpp::Time(0, 0, RCL_ROS_TIME);
@@ -189,8 +197,10 @@ private:
       RCLCPP_WARN(get_logger(), "missione gia' in corso: goal rifiutato");
       return rclcpp_action::GoalResponse::REJECT;
     }
-    if (goal->destination.header.frame_id != "map") {
-      RCLCPP_WARN(get_logger(), "la destinazione deve essere nel frame 'map'");
+    geometry_msgs::msg::PoseStamped check;
+    if (!destinationFromName(goal->destination, check)) {
+      RCLCPP_WARN(get_logger(), "destinazione '%s' non valida: usa RIGHT o BOTTOM",
+        goal->destination.c_str());
       return rclcpp_action::GoalResponse::REJECT;
     }
     return rclcpp_action::GoalResponse::ACCEPT_AND_EXECUTE;
@@ -208,6 +218,46 @@ private:
     // la missione dura minuti: gira in un thread separato, cosi' l'executor resta libero
     // di ricevere feedback e risultati delle action che chiamiamo
     std::thread{[this, gh]() {execute(gh);}}.detach();
+  }
+
+
+    // "RIGHT"/"BOTTOM" -> posa di arrivo davanti al tavolo di consegna (frame map)
+  bool destinationFromName(const std::string & name, geometry_msgs::msg::PoseStamped & out)
+  {
+    std::string n = name;
+    for (auto & c : n) {
+      c = static_cast<char>(std::toupper(static_cast<unsigned char>(c)));
+    }
+    const double cx = get_parameter("drop_table_center_x").as_double();
+    const double cy = get_parameter("drop_table_center_y").as_double();
+    const double hx = get_parameter("drop_table_half_x").as_double();
+    const double hy = get_parameter("drop_table_half_y").as_double();
+    const double d = get_parameter("drop_standoff").as_double();
+
+    double x = 0.0;
+    double y = 0.0;
+    double yaw = 0.0;
+    if (n == "BOTTOM") {
+      x = cx - hx - d;        // sotto il tavolo (-x)
+      y = cy;
+      yaw = 0.0;              // guarda verso il tavolo (+x)
+    } else if (n == "RIGHT") {
+      x = cx;
+      y = cy - hy - d;        // a destra del tavolo (-y)
+      yaw = 0.5 * M_PI;       // guarda verso il tavolo (+y)
+    } else {
+      return false;
+    }
+    out.header.frame_id = "map";
+    out.header.stamp = now();
+    out.pose.position.x = x;
+    out.pose.position.y = y;
+    out.pose.position.z = 0.0;
+    out.pose.orientation.x = 0.0;
+    out.pose.orientation.y = 0.0;
+    out.pose.orientation.z = std::sin(0.5 * yaw);
+    out.pose.orientation.w = std::cos(0.5 * yaw);
+    return true;
   }
 
   // ---------------------------------------------------------------- missione
@@ -269,13 +319,15 @@ private:
     }
 
     // 5. navigazione verso la destinazione
-    if (!navigate(goal->destination, "navigazione verso la destinazione", gh, fb, msg)) {
+    geometry_msgs::msg::PoseStamped dest;
+    destinationFromName(goal->destination, dest);
+    if (!navigate(dest, "navigazione verso la destinazione", gh, fb, msg)) {
       finish(gh, result, false, msg);
       return;
     }
 
     // 5b. ultimo tratto verso il tavolo: stessa funzione della presa, punto fisso, senza y
-    PoseStamped drop_pt = goal->destination;
+    PoseStamped drop_pt = dest;
     const double yaw_d = yawOf(drop_pt.pose.orientation);
     drop_pt.pose.position.x += drop_point_dist_ * std::cos(yaw_d);
     drop_pt.pose.position.y += drop_point_dist_ * std::sin(yaw_d);

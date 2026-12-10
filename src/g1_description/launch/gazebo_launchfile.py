@@ -102,9 +102,8 @@ def generate_launch_description():
             '-name', 'g1',
             '-allow_renaming', 'true',
             '-z', '0.777',
-            '-x', '-2',
-            '-y', '5',
-            '-Y', '3.14159'
+            '-x', '-8',
+            '-y', '-5',
         ]
     )
 
