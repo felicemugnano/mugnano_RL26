@@ -215,6 +215,43 @@ ros2 run nav2_map_server map_saver_cli -f ~/<path>/<map_name>
 The saved map can subsequently be loaded and used for autonomous navigation with Nav2, without having to run SLAM again.
 
 
+
+
+### AMCL: Localization with a Static Map
+
+Once the environment has been completely explored using one of the three methods described above, we can verify the correct operation of **AMCL (Adaptive Monte Carlo Localization)** using a previously saved map.
+
+Unlike SLAM, which progressively builds and updates the map while the robot explores the environment, AMCL performs localization using a **pre-existing static map**. Its purpose is to estimate the robot's position and orientation within the known environment.
+
+A map has already been saved and is available for this purpose.
+
+To start the AMCL localization system, open the first terminal and run:
+
+```sh
+ros2 launch pinocchio_controller g1_amcl.launch.py
+```
+
+*Alternatively, it is possible to launch AMCL together with the Nav2 navigation stack by running:*
+
+```sh
+ros2 launch pinocchio_controller g1_navigation.launch.py
+```
+
+The second option also enables autonomous navigation, allowing us to select a navigation goal directly in RViz using the **2D Goal Pose** tool.
+
+To verify that localization is working correctly, we can inspect the robot's estimated position relative to the map in RViz. In particular, the alignment between the **LaserScan measurements and the obstacles represented in the static map** provides a visual indication of localization accuracy.
+
+Finally, as in the previous configurations, we must start the Gazebo simulation by opening another terminal and running:
+
+```sh
+ros2 launch g1_description gazebo_launchfile.py
+```
+
+Once both systems are running, we can observe the robot's localization within the previously generated map and test autonomous navigation using Nav2.
+
+
+
+
 ### The Delivery Task
 
 Ultimately, the goal of this project is to perform a complete autonomous delivery task using the Unitree G1 humanoid robot.
@@ -243,7 +280,7 @@ ros2 launch g1_description gazebo_launchfile.py
 Finally, open a third terminal and send a goal to the `/deliver_package` action server:
 
 ```sh
-ros2 action send_goal /deliver_package g1_msgs_for_walk/action/DeliverPackage "{destination: RIGHT, return_home: true}" --feedback
+ros2 action send_goal /deliver_package g1_msgs_for_walk/action/DeliverPackage "{destination: RIGHT, return_home: false}" --feedback
 ```
 
 The action goal specifies the delivery destination (`BOTTOM or RIGHT`) and whether the robot should return to its initial position after completing the delivery (`return_home: true or fals`). The `--feedback` option allows us to monitor the execution progress of the action.
@@ -261,6 +298,6 @@ Notice that anyway the position of the box has to be a safe position (i.e. reach
 
 For example a safe position one is :
 ```sh
-ros2 launch g1_description gazebo_launchfile.py box_x:=-8.2 box_y:=4.1
+ros2 launch g1_description gazebo_launchfile.py box_x:=-8.12 box_y:=4.1
 ```
 
