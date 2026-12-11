@@ -312,6 +312,8 @@ private:
       return;
     }
 
+    stopRobot(2.0);
+
     // 4b. passo indietro: da attaccato al tavolo Nav2 non riesce a pianificare
     if (!retreat(gh, fb, msg)) {
       finish(gh, result, false, msg);
