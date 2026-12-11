@@ -74,6 +74,19 @@ To further verify the installation, you can list the available ROS 2 packages:
 ros2 pkg list
 ```
 
+### BEFORE STARTING
+```diff
+-Since the simulation is computationally intensive, closing a complete simulation run may take some time.
+
+-Please make sure that all nodes and topics are properly terminated before starting a new simulation.
+
+-If something goes wrong when launching another simulation, close all running processes in the various terminals and then execute the following commands:
+```
+
+```sh
+pkill -9 -f "ign gazebo"
+ros2 daemon stop
+```
 
 
 
@@ -231,7 +244,7 @@ To start the AMCL localization system, open the first terminal and run:
 ros2 launch pinocchio_controller g1_amcl.launch.py
 ```
 
-*Alternatively, it is possible to launch AMCL together with the Nav2 navigation stack by running:*
+**Alternatively, it is possible to launch AMCL together with the Nav2 navigation stack by running:**
 
 ```sh
 ros2 launch pinocchio_controller g1_navigation.launch.py

@@ -195,8 +195,8 @@ def generate_launch_description():
 
             # camera on the robot's face
             '/face_camera/image@sensor_msgs/msg/Image[ignition.msgs.Image',
-            '/face_camera/depth_image@sensor_msgs/msg/Image[ignition.msgs.Image',
-            '/face_camera/points@sensor_msgs/msg/PointCloud2[ignition.msgs.PointCloudPacked',
+            #'/face_camera/depth_image@sensor_msgs/msg/Image[ignition.msgs.Image',
+            #'/face_camera/points@sensor_msgs/msg/PointCloud2[ignition.msgs.PointCloudPacked',
             '/face_camera/camera_info@sensor_msgs/msg/CameraInfo[ignition.msgs.CameraInfo',
 
             '/lidar@sensor_msgs/msg/LaserScan[ignition.msgs.LaserScan',
@@ -221,8 +221,8 @@ def generate_launch_description():
             ('/lidar', '/g1/lidar'),
 
             ('/face_camera/image', '/camera/image'),
-            ('/face_camera/depth_image', '/camera/depth_image'),
-            ('/face_camera/points', '/camera/points'),
+            #('/face_camera/depth_image', '/camera/depth_image'),
+            #('/face_camera/points', '/camera/points'),
             ('/face_camera/camera_info', '/camera/camera_info'),
         ],)
 

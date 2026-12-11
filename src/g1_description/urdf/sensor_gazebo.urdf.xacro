@@ -51,8 +51,8 @@
     </gazebo>
 
   <gazebo reference="d435_link">
-    <sensor name="camera" type="rgbd_camera">
-      <topic>face_camera</topic>
+    <sensor name="camera" type="camera">
+      <topic>face_camera/image</topic>
       <update_rate>5</update_rate>
       <always_on>true</always_on>
       <visualize>false</visualize>
@@ -60,12 +60,12 @@
       <camera>
         <horizontal_fov>1.518</horizontal_fov>
         <image>
-          <width>640</width>
-          <height>480</height>
+          <width>1280</width>
+          <height>720</height>
         </image>
         <clip>
-          <near>0.4</near>
-          <far>3.0</far>
+          <near>0.1</near>
+          <far>6.0</far>
         </clip>
       </camera>
     </sensor>
