@@ -82,6 +82,17 @@ RUN apt-get install -y ros-humble-xacro \
 
 USER user
 
+#Explore Lite
+USER root
+RUN apt-get install -y git && mkdir -p /opt/explore_ws/src && chown -R user:user /opt/explore_ws
+USER user
+RUN git clone --depth 1 https://github.com/robo-friends/m-explore-ros2.git /opt/explore_ws/src/m-explore-ros2
+USER root
+RUN rosdep install -i --from-paths /opt/explore_ws/src --rosdistro ${ROS_DISTRO} -y
+USER user
+RUN source /opt/ros/${ROS_DISTRO}/setup.bash && cd /opt/explore_ws && colcon build --merge-install --packages-up-to explore_lite
+RUN echo "source /opt/explore_ws/install/local_setup.bash" >> ${HOME}/.bashrc
+
 #Clean image
 USER root
 RUN rm -rf /var/lib/apt/lists/*

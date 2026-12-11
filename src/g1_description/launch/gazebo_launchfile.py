@@ -78,6 +78,22 @@ def generate_launch_description():
         }]
     )
 
+    gz_spawn_entity = Node(
+        package='ros_gz_sim',
+        executable='create',
+        output='screen',
+        arguments=[
+            '-topic', 'robot_description',
+            '-name', 'g1',
+            '-allow_renaming', 'true',
+            '-z', '0.777',
+            '-x', '8',
+            '-y', '7.5',
+            '-Y', '3.14'
+        ]
+    )
+
+
     """gz_spawn_entity = Node(
         package='ros_gz_sim',
         executable='create',
@@ -91,21 +107,6 @@ def generate_launch_description():
             '-y', '-5',
         ]
     )"""
-
-
-    gz_spawn_entity = Node(
-        package='ros_gz_sim',
-        executable='create',
-        output='screen',
-        arguments=[
-            '-topic', 'robot_description',
-            '-name', 'g1',
-            '-allow_renaming', 'true',
-            '-z', '0.777',
-            '-x', '-8',
-            '-y', '-5',
-        ]
-    )
 
     detach_at_spawn = RegisterEventHandler(
         OnProcessExit(

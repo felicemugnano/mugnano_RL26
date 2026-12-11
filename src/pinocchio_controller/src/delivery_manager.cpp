@@ -282,6 +282,8 @@ private:
       return;
     }
 
+    stopRobot(1.0);
+
     // 2. avvicinamento finale lungo X con la camera della testa
     if (!finalApproach(gh, fb, msg, nullptr, true)) {
       finish(gh, result, false, msg);
@@ -320,6 +322,8 @@ private:
       return;
     }
 
+    stopRobot(1.0);
+
     // 5. navigazione verso la destinazione
     geometry_msgs::msg::PoseStamped dest;
     destinationFromName(goal->destination, dest);
@@ -327,6 +331,8 @@ private:
       finish(gh, result, false, msg);
       return;
     }
+
+    stopRobot(1.0);
 
     // 5b. ultimo tratto verso il tavolo: stessa funzione della presa, punto fisso, senza y
     PoseStamped drop_pt = dest;
@@ -351,6 +357,8 @@ private:
       finish(gh, result, false, msg);
       return;
     }
+
+    stopRobot(1.0);
 
     // 7. ritorno (facoltativo)
     if (goal->return_home) {
@@ -504,6 +512,7 @@ private:
     } else {
       publishPhase(gh, fb, "avvicinamento finale al pacco");
     }
+    cancelNavigation();     // cmd_vel deve essere solo nostro
     const auto t0 = now();
     int ok_count = 0;
     double lat = 0.0;
@@ -607,12 +616,26 @@ private:
   }
 
 
+  // annulla eventuali goal Nav2 ancora attivi prima di comandare cmd_vel a mano
+  void cancelNavigation()
+  {
+    auto fut = nav_client_->async_cancel_all_goals();
+    if (fut.wait_for(2s) != std::future_status::ready) {
+      RCLCPP_WARN(get_logger(), "annullamento Nav2: nessuna risposta");
+    } else if (!fut.get()->goals_canceling.empty()) {
+      RCLCPP_WARN(get_logger(), "Nav2 aveva ancora %zu goal attivi: annullati",
+        fut.get()->goals_canceling.size());
+    }
+    stopRobot(1.0);         // tempo a Nav2 per smettere di pubblicare
+  }
+
   // passo indietro in linea retta, misurato in odom, per uscire dall'ostacolo del tavolo
   bool retreat(
     const std::shared_ptr<GoalHandleDeliver> & gh, std::shared_ptr<Deliver::Feedback> fb,
     std::string & msg)
   {
     publishPhase(gh, fb, "allontanamento dal tavolo");
+    cancelNavigation();     // cmd_vel deve essere solo nostro
     PoseStamped start;
     if (!robotPose("odom", start)) {
       msg = "allontanamento: posa del robot non disponibile";

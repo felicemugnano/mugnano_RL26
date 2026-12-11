@@ -22,7 +22,7 @@ amcl:
     tf_broadcast: true
     set_initial_pose: true
     initial_pose:
-      x: -8.0
-      y: -5.0
+      x: 8.0
+      y: 7.5
       z: 0.0
-      yaw: 0.0
+      yaw: 3.14

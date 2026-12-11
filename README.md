@@ -243,7 +243,7 @@ ros2 launch g1_description gazebo_launchfile.py
 Finally, open a third terminal and send a goal to the `/deliver_package` action server:
 
 ```sh
-ros2 action send_goal /deliver_package g1_msgs_for_walk/action/DeliverPackage "{destination: <desired_side>, return_home: <bool>}" --feedback
+ros2 action send_goal /deliver_package g1_msgs_for_walk/action/DeliverPackage "{destination: RIGHT, return_home: true}" --feedback
 ```
 
 The action goal specifies the delivery destination (`BOTTOM or RIGHT`) and whether the robot should return to its initial position after completing the delivery (`return_home: true or fals`). The `--feedback` option allows us to monitor the execution progress of the action.
